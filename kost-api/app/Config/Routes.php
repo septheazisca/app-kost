@@ -21,6 +21,12 @@ $routes->group('api', ['namespace' => 'App\Controllers\Api'], static function ($
         $routes->post('facilities', 'Owner\FacilityController::create');
         $routes->put('facilities/(:num)', 'Owner\FacilityController::update/$1');
         $routes->delete('facilities/(:num)', 'Owner\FacilityController::delete/$1');
+        $routes->get('rooms/vacant', 'Owner\RoomController::vacant');
+        $routes->get('rooms', 'Owner\RoomController::index');
+        $routes->get('rooms/(:num)', 'Owner\RoomController::show/$1');
+        $routes->post('rooms', 'Owner\RoomController::create');
+        $routes->put('rooms/(:num)', 'Owner\RoomController::update/$1');
+        $routes->delete('rooms/(:num)', 'Owner\RoomController::delete/$1');
     });
 
     $routes->group('tenant', ['filter' => ['auth', 'tenant']], static function ($routes) {

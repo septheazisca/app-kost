@@ -10,7 +10,7 @@ class OwnerHome extends StatelessWidget {
   Widget build(BuildContext context) {
     final menus = <_Menu>[
       _Menu('Fasilitas', Icons.chair_alt, '/owner/facilities'),
-      _Menu('Kamar', Icons.meeting_room, null),
+      _Menu('Kamar', Icons.meeting_room, '/owner/rooms'),
       _Menu('Penyewa', Icons.people, null),
       _Menu('Tagihan', Icons.receipt_long, null),
       _Menu('Pembayaran', Icons.payments, null),
