@@ -1,0 +1,48 @@
+import 'package:go_router/go_router.dart';
+import '../auth/change_password_page.dart';
+import '../auth/login_page.dart';
+import '../owner/facilities/facility_page.dart';
+import '../owner/owner_home.dart';
+import '../tenant/tenant_home.dart';
+import 'api_client.dart';
+import 'auth_store.dart';
+
+GoRouter buildRouter(AuthStore auth, ApiClient api) {
+  return GoRouter(
+    initialLocation: '/login',
+    refreshListenable: auth,
+    redirect: (context, state) {
+      final loc = state.matchedLocation;
+
+      if (!auth.loggedIn) return loc == '/login' ? null : '/login';
+
+      if (auth.mustChangePassword) {
+        return loc == '/change-password' ? null : '/change-password';
+      }
+
+      final home = auth.role == 'owner' ? '/owner' : '/tenant';
+      if (loc == '/login') return home;
+      if (auth.role == 'owner' && loc.startsWith('/tenant')) return home;
+      if (auth.role == 'tenant' && loc.startsWith('/owner')) return home;
+      return null;
+    },
+    routes: [
+      GoRoute(path: '/login', builder: (_, __) => LoginPage(auth: auth, api: api)),
+      GoRoute(
+        path: '/change-password',
+        builder: (_, __) => ChangePasswordPage(auth: auth, api: api),
+      ),
+      GoRoute(
+        path: '/owner',
+        builder: (_, __) => OwnerHome(auth: auth),
+        routes: [
+          GoRoute(path: 'facilities', builder: (_, __) => FacilityPage(api: api)),
+        ],
+      ),
+      GoRoute(
+        path: '/tenant',
+        builder: (_, __) => TenantHome(auth: auth, api: api),
+      ),
+    ],
+  );
+}
