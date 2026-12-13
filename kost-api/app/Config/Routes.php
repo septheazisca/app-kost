@@ -40,6 +40,10 @@ $routes->group('api', ['namespace' => 'App\Controllers\Api'], static function ($
         $routes->post('invoices/generate', 'Owner\InvoiceController::generate');
         $routes->get('invoices/(:num)', 'Owner\InvoiceController::show/$1');
         $routes->get('payments/(:num)/proof', 'Owner\PaymentController::proof/$1');
+        $routes->get('payments', 'Owner\PaymentController::index');
+        $routes->get('payments/(:num)', 'Owner\PaymentController::show/$1');
+        $routes->post('payments/(:num)/approve', 'Owner\PaymentController::approve/$1');
+        $routes->post('payments/(:num)/reject', 'Owner\PaymentController::reject/$1');
     });
 
     $routes->group('tenant', ['filter' => ['auth', 'tenant']], static function ($routes) {
@@ -51,6 +55,5 @@ $routes->group('api', ['namespace' => 'App\Controllers\Api'], static function ($
         $routes->get('settings/bank', 'Tenant\SettingController::bank');
         $routes->post('invoices/(:num)/payments', 'Tenant\PaymentController::upload/$1');
         $routes->get('payments/(:num)/proof', 'Tenant\PaymentController::proof/$1');
-        
     });
 });

@@ -11,6 +11,7 @@ import '../tenant/tenant_home.dart';
 import '../owner/invoices/invoice_page.dart';
 import '../owner/settings/setting_page.dart';
 import '../tenant/invoices/tenant_invoice_page.dart';
+import '../owner/payments/payment_page.dart';
 import 'api_client.dart';
 import 'auth_store.dart';
 
@@ -48,6 +49,7 @@ GoRouter buildRouter(AuthStore auth, ApiClient api) {
           GoRoute(path: 'tenants', builder: (_, __) => TenantPage(api: api)),
           GoRoute(path: 'invoices', builder: (_, __) => InvoicePage(api: api)),
           GoRoute(path: 'settings', builder: (_, __) => SettingPage(api: api)),
+          GoRoute(path: 'payments', builder: (_, __) => PaymentPage(api: api)),
         ],
       ),
       GoRoute(
