@@ -3,7 +3,9 @@ import 'package:flutter/services.dart';
 import '../../core/api_client.dart';
 import '../../shared/invoice.dart';
 import '../../shared/invoice_info.dart';
+import '../../shared/proof_page.dart';
 import '../../shared/snack.dart';
+import 'upload_proof_page.dart';
 
 class TenantInvoiceDetailPage extends StatefulWidget {
   final ApiClient api;
@@ -49,6 +51,28 @@ class _TenantInvoiceDetailPageState extends State<TenantInvoiceDetailPage> {
     }
   }
 
+  Future<void> _upload() async {
+    final sent = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => UploadProofPage(api: widget.api, invoice: _invoice!),
+      ),
+    );
+    if (sent == true) {
+      if (mounted) showSnack(context, 'Bukti transfer terkirim, menunggu verifikasi pemilik');
+      _load();
+    }
+  }
+
+  void _viewProof(PaymentAttempt p) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ProofPage(api: widget.api, path: '/api/tenant/payments/${p.id}/proof'),
+      ),
+    );
+  }
+
   Widget _bankCard() {
     final b = _bank!;
     final account = b['bank_account'] as String?;
@@ -71,9 +95,7 @@ class _TenantInvoiceDetailPageState extends State<TenantInvoiceDetailPage> {
             Text(b['bank_name'], style: const TextStyle(fontWeight: FontWeight.bold)),
             Row(
               children: [
-                Expanded(
-                  child: SelectableText(account, style: const TextStyle(fontSize: 20)),
-                ),
+                Expanded(child: SelectableText(account, style: const TextStyle(fontSize: 20))),
                 IconButton(
                   tooltip: 'Salin nomor rekening',
                   icon: const Icon(Icons.copy),
@@ -91,8 +113,20 @@ class _TenantInvoiceDetailPageState extends State<TenantInvoiceDetailPage> {
     );
   }
 
+  Widget _notice(String text, Color bg) => Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(8)),
+        child: Text(text),
+      );
+
   @override
   Widget build(BuildContext context) {
+    final inv = _invoice;
+    final lastRejected = inv != null &&
+        inv.status == 'unpaid' &&
+        inv.payments.isNotEmpty &&
+        inv.payments.first.status == 'rejected';
+
     return Scaffold(
       appBar: AppBar(title: const Text('Detail Tagihan')),
       body: _loading
@@ -108,10 +142,28 @@ class _TenantInvoiceDetailPageState extends State<TenantInvoiceDetailPage> {
               : ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
-                    InvoiceInfo(invoice: _invoice!),
-                    if (_invoice!.status != 'paid') ...[
+                    if (lastRejected) ...[
+                      _notice(
+                        'Pembayaran terakhir ditolak: ${inv.payments.first.rejectReason ?? '-'}. Silakan upload ulang.',
+                        Colors.red.shade50,
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                    if (inv!.status == 'pending') ...[
+                      _notice('Bukti transfer sudah dikirim dan sedang menunggu verifikasi pemilik.',
+                          Colors.blue.shade50),
+                      const SizedBox(height: 12),
+                    ],
+                    InvoiceInfo(invoice: inv, onViewProof: _viewProof),
+                    if (inv.status == 'unpaid') ...[
                       const SizedBox(height: 16),
                       _bankCard(),
+                      const SizedBox(height: 16),
+                      FilledButton.icon(
+                        onPressed: _upload,
+                        icon: const Icon(Icons.upload_file),
+                        label: Text(lastRejected ? 'Upload ulang bukti' : 'Upload bukti transfer'),
+                      ),
                     ],
                   ],
                 ),

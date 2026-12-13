@@ -5,7 +5,14 @@ import 'invoice.dart';
 class InvoiceInfo extends StatelessWidget {
   final Invoice invoice;
   final bool showTenant;
-  const InvoiceInfo({super.key, required this.invoice, this.showTenant = false});
+  final void Function(PaymentAttempt)? onViewProof;
+
+  const InvoiceInfo({
+    super.key,
+    required this.invoice,
+    this.showTenant = false,
+    this.onViewProof,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -42,6 +49,12 @@ class InvoiceInfo extends StatelessWidget {
                   'Alasan: ${p.rejectReason}',
               ].join('\n')),
               isThreeLine: p.status == 'rejected' && p.rejectReason != null,
+              trailing: onViewProof == null
+                  ? null
+                  : TextButton(
+                      onPressed: () => onViewProof!(p),
+                      child: const Text('Lihat bukti'),
+                    ),
             ),
       ],
     );

@@ -5,6 +5,7 @@ import '../../shared/async_list.dart';
 import '../../shared/invoice.dart';
 import 'tenant_invoice_detail_page.dart';
 
+
 class TenantInvoicePage extends StatefulWidget {
   final ApiClient api;
   const TenantInvoicePage({super.key, required this.api});

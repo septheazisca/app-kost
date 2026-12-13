@@ -3,6 +3,7 @@ import '../../core/api_client.dart';
 import '../../shared/invoice.dart';
 import '../../shared/invoice_info.dart';
 import 'invoice_repository.dart';
+import '../../shared/proof_page.dart';
 
 class InvoiceDetailPage extends StatefulWidget {
   final InvoiceRepository repo;
@@ -39,6 +40,15 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
     }
   }
 
+  void _viewProof(PaymentAttempt p) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ProofPage(api: widget.repo.api, path: '/api/owner/payments/${p.id}/proof'),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -55,7 +65,7 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
                 )
               : ListView(
                   padding: const EdgeInsets.all(16),
-                  children: [InvoiceInfo(invoice: _invoice!, showTenant: true)],
+                  children: [InvoiceInfo(invoice: _invoice!, showTenant: true, onViewProof: _viewProof)],
                 ),
     );
   }
