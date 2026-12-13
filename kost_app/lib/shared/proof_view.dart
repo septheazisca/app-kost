@@ -47,7 +47,7 @@ class _ProofViewState extends State<ProofView> {
       if (mounted) {
         setState(
           () => _error = e.response?.statusCode == 404
-              ? 'File bukti tidak ditemukan'
+              ? 'Gambar tidak ditemukan'
               : errorMessage(e),
         );
       }

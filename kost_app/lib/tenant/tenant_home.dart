@@ -13,7 +13,7 @@ class TenantHome extends StatelessWidget {
       _Menu('Kamar Kosong', Icons.meeting_room, '/tenant/rooms'),
       _Menu('Tagihan', Icons.receipt_long, '/tenant/invoices'),
       _Menu('Riwayat Bayar', Icons.history, null),
-      _Menu('Lapor Kerusakan', Icons.build, null),
+      _Menu('Lapor Kerusakan', Icons.build, '/tenant/damages'),
       _Menu('Beri Rating', Icons.star, null),
     ];
 

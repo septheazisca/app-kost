@@ -44,6 +44,10 @@ $routes->group('api', ['namespace' => 'App\Controllers\Api'], static function ($
         $routes->get('payments/(:num)', 'Owner\PaymentController::show/$1');
         $routes->post('payments/(:num)/approve', 'Owner\PaymentController::approve/$1');
         $routes->post('payments/(:num)/reject', 'Owner\PaymentController::reject/$1');
+        $routes->get('expenses', 'Owner\ExpenseController::index');
+        $routes->post('expenses', 'Owner\ExpenseController::create');
+        $routes->put('expenses/(:num)', 'Owner\ExpenseController::update/$1');
+        $routes->delete('expenses/(:num)', 'Owner\ExpenseController::delete/$1');
     });
 
     $routes->group('tenant', ['filter' => ['auth', 'tenant']], static function ($routes) {
@@ -55,5 +59,8 @@ $routes->group('api', ['namespace' => 'App\Controllers\Api'], static function ($
         $routes->get('settings/bank', 'Tenant\SettingController::bank');
         $routes->post('invoices/(:num)/payments', 'Tenant\PaymentController::upload/$1');
         $routes->get('payments/(:num)/proof', 'Tenant\PaymentController::proof/$1');
+        $routes->get('damage-reports', 'Tenant\DamageReportController::index');
+        $routes->post('damage-reports', 'Tenant\DamageReportController::create');
+        $routes->get('damage-reports/(:num)/photo', 'Tenant\DamageReportController::photo/$1');
     });
 });

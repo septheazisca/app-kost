@@ -21,7 +21,7 @@ class _OwnerHomeState extends State<OwnerHome> {
       _Menu('Penyewa', Icons.people_rounded, '/owner/tenants'),
       _Menu('Tagihan', Icons.receipt_long_rounded, '/owner/invoices'),
       _Menu('Pembayaran', Icons.payments, '/owner/payments'),
-      _Menu('Pengeluaran', Icons.money_off_rounded, null),
+      _Menu('Pengeluaran', Icons.money_off, '/owner/expenses'),
       _Menu('Kerusakan', Icons.build_rounded, null),
       _Menu('Dashboard', Icons.bar_chart_rounded, null),
       _Menu('Pengaturan', Icons.settings_rounded, '/owner/settings'),
