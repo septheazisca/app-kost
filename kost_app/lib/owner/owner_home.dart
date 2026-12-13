@@ -12,11 +12,12 @@ class OwnerHome extends StatelessWidget {
       _Menu('Fasilitas', Icons.chair_alt, '/owner/facilities'),
       _Menu('Kamar', Icons.meeting_room, '/owner/rooms'),
       _Menu('Penyewa', Icons.people, '/owner/tenants'),
-      _Menu('Tagihan', Icons.receipt_long, null),
+      _Menu('Tagihan', Icons.receipt_long, '/owner/invoices'),
       _Menu('Pembayaran', Icons.payments, null),
       _Menu('Pengeluaran', Icons.money_off, null),
       _Menu('Kerusakan', Icons.build, null),
       _Menu('Dashboard', Icons.bar_chart, null),
+      _Menu('Pengaturan', Icons.settings, '/owner/settings'),
     ];
 
     return Scaffold(

@@ -34,12 +34,20 @@ $routes->group('api', ['namespace' => 'App\Controllers\Api'], static function ($
         $routes->delete('tenants/(:num)', 'Owner\TenantController::delete/$1');
         $routes->post('tenants/(:num)/reset-password', 'Owner\TenantController::resetPassword/$1');
         $routes->post('tenants/(:num)/checkout', 'Owner\TenantController::checkout/$1');
+        $routes->get('settings', 'Owner\SettingController::show');
+        $routes->put('settings', 'Owner\SettingController::update');
+        $routes->get('invoices', 'Owner\InvoiceController::index');
+        $routes->post('invoices/generate', 'Owner\InvoiceController::generate');
+        $routes->get('invoices/(:num)', 'Owner\InvoiceController::show/$1');
     });
 
     $routes->group('tenant', ['filter' => ['auth', 'tenant']], static function ($routes) {
         $routes->get('ping', 'PingController::tenant');
         $routes->get('profile', 'Tenant\ProfileController::show');
         $routes->get('rooms/vacant', 'Tenant\RoomController::vacant');
+        $routes->get('invoices', 'Tenant\InvoiceController::index');
+        $routes->get('invoices/(:num)', 'Tenant\InvoiceController::show/$1');
+        $routes->get('settings/bank', 'Tenant\SettingController::bank');
         
     });
 });

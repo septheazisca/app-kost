@@ -11,7 +11,7 @@ class TenantHome extends StatelessWidget {
     final menus = <_Menu>[
       _Menu('Profil', Icons.person, '/tenant/profile'),
       _Menu('Kamar Kosong', Icons.meeting_room, '/tenant/rooms'),
-      _Menu('Tagihan', Icons.receipt_long, null),
+      _Menu('Tagihan', Icons.receipt_long, '/tenant/invoices'),
       _Menu('Riwayat Bayar', Icons.history, null),
       _Menu('Lapor Kerusakan', Icons.build, null),
       _Menu('Beri Rating', Icons.star, null),
