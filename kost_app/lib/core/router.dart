@@ -1,7 +1,9 @@
+
 import 'package:go_router/go_router.dart';
 
 import '../auth/change_password_page.dart';
 import '../auth/login_page.dart';
+import '../auth/welcome_page.dart';
 import '../owner/facilities/facility_page.dart';
 import '../owner/owner_home.dart';
 import '../owner/rooms/room_page.dart';
@@ -21,24 +23,48 @@ import 'auth_store.dart';
 
 GoRouter buildRouter(AuthStore auth, ApiClient api) {
   return GoRouter(
-    initialLocation: '/login',
+    initialLocation: '/welcome',
     refreshListenable: auth,
     redirect: (context, state) {
       final loc = state.matchedLocation;
 
-      if (!auth.loggedIn) return loc == '/login' ? null : '/login';
+      // Pengguna belum login hanya boleh membuka welcome dan login.
+      if (!auth.loggedIn) {
+        if (loc == '/welcome' || loc == '/login') {
+          return null;
+        }
+        return '/welcome';
+      }
 
+      // Pengguna wajib mengganti password.
       if (auth.mustChangePassword) {
         return loc == '/change-password' ? null : '/change-password';
       }
 
+      // Arahkan pengguna berdasarkan role.
       final home = auth.role == 'owner' ? '/owner' : '/tenant';
-      if (loc == '/login') return home;
-      if (auth.role == 'owner' && loc.startsWith('/tenant')) return home;
-      if (auth.role == 'tenant' && loc.startsWith('/owner')) return home;
+
+      if (loc == '/welcome' ||
+          loc == '/login' ||
+          loc == '/change-password') {
+        return home;
+      }
+
+      if (auth.role == 'owner' && loc.startsWith('/tenant')) {
+        return home;
+      }
+
+      if (auth.role == 'tenant' && loc.startsWith('/owner')) {
+        return home;
+      }
+
       return null;
     },
     routes: [
+      GoRoute(
+        path: '/welcome',
+        builder: (_, __) => const WelcomePage(),
+      ),
       GoRoute(
         path: '/login',
         builder: (_, __) => LoginPage(auth: auth, api: api),
