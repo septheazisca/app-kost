@@ -27,9 +27,19 @@ $routes->group('api', ['namespace' => 'App\Controllers\Api'], static function ($
         $routes->post('rooms', 'Owner\RoomController::create');
         $routes->put('rooms/(:num)', 'Owner\RoomController::update/$1');
         $routes->delete('rooms/(:num)', 'Owner\RoomController::delete/$1');
+        $routes->get('tenants', 'Owner\TenantController::index');
+        $routes->get('tenants/(:num)', 'Owner\TenantController::show/$1');
+        $routes->post('tenants', 'Owner\TenantController::create');
+        $routes->put('tenants/(:num)', 'Owner\TenantController::update/$1');
+        $routes->delete('tenants/(:num)', 'Owner\TenantController::delete/$1');
+        $routes->post('tenants/(:num)/reset-password', 'Owner\TenantController::resetPassword/$1');
+        $routes->post('tenants/(:num)/checkout', 'Owner\TenantController::checkout/$1');
     });
 
     $routes->group('tenant', ['filter' => ['auth', 'tenant']], static function ($routes) {
         $routes->get('ping', 'PingController::tenant');
+        $routes->get('profile', 'Tenant\ProfileController::show');
+        $routes->get('rooms/vacant', 'Tenant\RoomController::vacant');
+        
     });
 });

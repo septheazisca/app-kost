@@ -65,6 +65,36 @@ class RoomModel extends Model
         }
     }
 
+    /** Kamar kosong + fasilitas, untuk dilihat penyewa (tanpa data penghuni). */
+    public function vacantWithFacilities(): array
+    {
+        $rooms = $this->listWithStatus('vacant');
+        if (! $rooms) {
+            return [];
+        }
+
+        $rows = $this->db->table('room_facilities rf')
+            ->select('rf.room_id, f.id, f.name')
+            ->join('facilities f', 'f.id = rf.facility_id')
+            ->whereIn('rf.room_id', array_column($rooms, 'id'))
+            ->orderBy('f.name')
+            ->get()->getResultArray();
+
+        $map = [];
+        foreach ($rows as $r) {
+            $map[$r['room_id']][] = ['id' => $r['id'], 'name' => $r['name']];
+        }
+
+        return array_map(fn ($room) => [
+            'id'            => $room['id'],
+            'room_number'   => $room['room_number'],
+            'floor'         => $room['floor'],
+            'monthly_price' => $room['monthly_price'],
+            'note'          => $room['note'],
+            'facilities'    => $map[$room['id']] ?? [],
+        ], $rooms);
+    }
+
     private function withTenant()
     {
         return $this->select('rooms.id, rooms.room_number, rooms.floor, rooms.monthly_price, rooms.note, t.id AS tenant_id, t.full_name AS tenant_name')

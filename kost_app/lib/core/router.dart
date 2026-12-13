@@ -4,6 +4,9 @@ import '../auth/login_page.dart';
 import '../owner/facilities/facility_page.dart';
 import '../owner/owner_home.dart';
 import '../owner/rooms/room_page.dart';
+import '../owner/tenants/tenant_page.dart';
+import '../tenant/profile/profile_page.dart';
+import '../tenant/rooms/vacant_room_page.dart';
 import '../tenant/tenant_home.dart';
 import 'api_client.dart';
 import 'auth_store.dart';
@@ -39,11 +42,16 @@ GoRouter buildRouter(AuthStore auth, ApiClient api) {
         routes: [
           GoRoute(path: 'facilities', builder: (_, __) => FacilityPage(api: api)),
           GoRoute(path: 'rooms', builder: (_, __) => RoomPage(api: api)),
+          GoRoute(path: 'tenants', builder: (_, __) => TenantPage(api: api)),
         ],
       ),
       GoRoute(
         path: '/tenant',
-        builder: (_, __) => TenantHome(auth: auth, api: api),
+        builder: (_, __) => TenantHome(auth: auth),
+        routes: [
+          GoRoute(path: 'profile', builder: (_, __) => ProfilePage(api: api)),
+          GoRoute(path: 'rooms', builder: (_, __) => VacantRoomPage(api: api)),
+        ],
       ),
     ],
   );

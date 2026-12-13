@@ -11,7 +11,7 @@ class OwnerHome extends StatelessWidget {
     final menus = <_Menu>[
       _Menu('Fasilitas', Icons.chair_alt, '/owner/facilities'),
       _Menu('Kamar', Icons.meeting_room, '/owner/rooms'),
-      _Menu('Penyewa', Icons.people, null),
+      _Menu('Penyewa', Icons.people, '/owner/tenants'),
       _Menu('Tagihan', Icons.receipt_long, null),
       _Menu('Pembayaran', Icons.payments, null),
       _Menu('Pengeluaran', Icons.money_off, null),
