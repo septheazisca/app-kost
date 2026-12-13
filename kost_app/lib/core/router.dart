@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+
 import '../auth/change_password_page.dart';
 import '../auth/login_page.dart';
 import '../owner/facilities/facility_page.dart';
@@ -38,7 +39,10 @@ GoRouter buildRouter(AuthStore auth, ApiClient api) {
       return null;
     },
     routes: [
-      GoRoute(path: '/login', builder: (_, __) => LoginPage(auth: auth, api: api)),
+      GoRoute(
+        path: '/login',
+        builder: (_, __) => LoginPage(auth: auth, api: api),
+      ),
       GoRoute(
         path: '/change-password',
         builder: (_, __) => ChangePasswordPage(auth: auth, api: api),
@@ -47,24 +51,60 @@ GoRouter buildRouter(AuthStore auth, ApiClient api) {
         path: '/owner',
         builder: (_, __) => OwnerHome(auth: auth),
         routes: [
-          GoRoute(path: 'facilities', builder: (_, __) => FacilityPage(api: api)),
-          GoRoute(path: 'rooms', builder: (_, __) => RoomPage(api: api)),
-          GoRoute(path: 'tenants', builder: (_, __) => TenantPage(api: api)),
-          GoRoute(path: 'invoices', builder: (_, __) => InvoicePage(api: api)),
-          GoRoute(path: 'settings', builder: (_, __) => SettingPage(api: api)),
-          GoRoute(path: 'payments', builder: (_, __) => PaymentPage(api: api)),
-          GoRoute(path: 'expenses', builder: (_, __) => ExpensePage(api: api)),
-          GoRoute(path: 'damages', builder: (_, __) => OwnerDamagePage(api: api)),
+          GoRoute(
+            path: 'facilities',
+            builder: (_, __) => FacilityPage(api: api),
+          ),
+          GoRoute(
+            path: 'rooms',
+            builder: (_, __) => RoomPage(api: api),
+          ),
+          GoRoute(
+            path: 'tenants',
+            builder: (_, __) => TenantPage(api: api),
+          ),
+          GoRoute(
+            path: 'invoices',
+            builder: (_, __) => InvoicePage(api: api),
+          ),
+          GoRoute(
+            path: 'settings',
+            builder: (_, __) => SettingPage(api: api, auth: auth),
+          ),
+          GoRoute(
+            path: 'payments',
+            builder: (_, __) => PaymentPage(api: api),
+          ),
+          GoRoute(
+            path: 'expenses',
+            builder: (_, __) => ExpensePage(api: api),
+          ),
+          GoRoute(
+            path: 'damages',
+            builder: (_, __) => OwnerDamagePage(api: api),
+          ),
         ],
       ),
       GoRoute(
         path: '/tenant',
         builder: (_, __) => TenantHome(auth: auth),
         routes: [
-          GoRoute(path: 'profile', builder: (_, __) => ProfilePage(api: api)),
-          GoRoute(path: 'rooms', builder: (_, __) => VacantRoomPage(api: api)),
-          GoRoute(path: 'invoices', builder: (_, __) => TenantInvoicePage(api: api)),
-          GoRoute(path: 'damages', builder: (_, __) => DamageListPage(api: api)),
+          GoRoute(
+            path: 'profile',
+            builder: (_, __) => ProfilePage(api: api),
+          ),
+          GoRoute(
+            path: 'rooms',
+            builder: (_, __) => VacantRoomPage(api: api),
+          ),
+          GoRoute(
+            path: 'invoices',
+            builder: (_, __) => TenantInvoicePage(api: api),
+          ),
+          GoRoute(
+            path: 'damages',
+            builder: (_, __) => DamageListPage(api: api),
+          ),
         ],
       ),
     ],
