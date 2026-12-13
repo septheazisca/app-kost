@@ -91,7 +91,7 @@ GoRouter buildRouter(AuthStore auth, ApiClient api) {
         routes: [
           GoRoute(
             path: 'profile',
-            builder: (_, __) => ProfilePage(api: api),
+            builder: (_, __) => ProfilePage(api: api, auth: auth),
           ),
           GoRoute(
             path: 'rooms',
