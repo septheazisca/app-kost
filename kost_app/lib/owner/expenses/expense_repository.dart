@@ -17,6 +17,7 @@ class ExpenseRepository {
 
   Future<void> save({
     int? id,
+    int? damageReportId,
     required String title,
     required String category,
     required int amount,
@@ -30,6 +31,12 @@ class ExpenseRepository {
       'expense_date': expenseDate,
       'note': note,
     };
+    if (damageReportId != null) {
+      return api.dio.post(
+        '/api/owner/damage-reports/$damageReportId/to-expense',
+        data: body,
+      );
+    }
     return id == null
         ? api.dio.post('/api/owner/expenses', data: body)
         : api.dio.put('/api/owner/expenses/$id', data: body);

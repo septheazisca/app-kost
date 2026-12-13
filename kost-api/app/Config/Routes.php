@@ -48,6 +48,11 @@ $routes->group('api', ['namespace' => 'App\Controllers\Api'], static function ($
         $routes->post('expenses', 'Owner\ExpenseController::create');
         $routes->put('expenses/(:num)', 'Owner\ExpenseController::update/$1');
         $routes->delete('expenses/(:num)', 'Owner\ExpenseController::delete/$1');
+        $routes->get('damage-reports', 'Owner\DamageReportController::index');
+        $routes->get('damage-reports/(:num)', 'Owner\DamageReportController::show/$1');
+        $routes->get('damage-reports/(:num)/photo', 'Owner\DamageReportController::photo/$1');
+        $routes->put('damage-reports/(:num)/status', 'Owner\DamageReportController::updateStatus/$1');
+        $routes->post('damage-reports/(:num)/to-expense', 'Owner\DamageReportController::toExpense/$1');
     });
 
     $routes->group('tenant', ['filter' => ['auth', 'tenant']], static function ($routes) {

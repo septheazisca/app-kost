@@ -1,6 +1,14 @@
 import 'package:flutter/material.dart';
 import '../core/utils.dart';
 
+const damageStatusLabels = {
+  'submitted': 'Terkirim',
+  'in_review': 'Ditinjau',
+  'in_progress': 'Dikerjakan',
+  'done': 'Selesai',
+  'rejected': 'Ditolak',
+};
+
 class DamageReport {
   final int id;
   final String title;
@@ -9,7 +17,8 @@ class DamageReport {
   final String? ownerNote;
   final String createdAt;
   final String roomNumber;
-  final String tenantName; // hanya terisi di sisi pemilik (Hari 11)
+  final String tenantName; // hanya terisi di sisi pemilik
+  final int? expenseId; // hanya terisi di sisi pemilik
 
   DamageReport({
     required this.id,
@@ -20,6 +29,7 @@ class DamageReport {
     required this.createdAt,
     required this.roomNumber,
     this.tenantName = '',
+    this.expenseId,
   });
 
   factory DamageReport.fromJson(Map<String, dynamic> j) => DamageReport(
@@ -31,15 +41,10 @@ class DamageReport {
         createdAt: j['created_at'],
         roomNumber: j['room_number'] ?? '',
         tenantName: j['tenant_name'] ?? '',
+        expenseId: j['expense_id'] == null ? null : asInt(j['expense_id']),
       );
 
-  String get statusLabel => const {
-        'submitted': 'Terkirim',
-        'in_review': 'Ditinjau',
-        'in_progress': 'Dikerjakan',
-        'done': 'Selesai',
-        'rejected': 'Ditolak',
-      }[status] ?? status;
+  String get statusLabel => damageStatusLabels[status] ?? status;
 }
 
 class DamageStatusChip extends StatelessWidget {

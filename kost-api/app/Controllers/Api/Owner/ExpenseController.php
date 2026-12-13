@@ -7,8 +7,6 @@ use App\Models\ExpenseModel;
 
 class ExpenseController extends BaseController
 {
-    private const CATEGORIES = ['listrik', 'air', 'perbaikan', 'kebersihan', 'lainnya'];
-
     private ExpenseModel $model;
 
     public function __construct()
@@ -32,7 +30,7 @@ class ExpenseController extends BaseController
     public function create()
     {
         $input = $this->request->getJSON(true) ?? [];
-        [$err, $data] = $this->validateInput($input);
+        [$err, $data] = $this->model->validateInput($input);
         if ($err) {
             return api_error($err, 422);
         }
@@ -48,7 +46,7 @@ class ExpenseController extends BaseController
         }
 
         $input = $this->request->getJSON(true) ?? [];
-        [$err, $data] = $this->validateInput($input);
+        [$err, $data] = $this->model->validateInput($input);
         if ($err) {
             return api_error($err, 422);
         }
@@ -65,40 +63,5 @@ class ExpenseController extends BaseController
 
         $this->model->delete($id);
         return api_ok(null, 'Pengeluaran dihapus');
-    }
-
-    /** @return array{0: ?string, 1: array} */
-    private function validateInput(array $input): array
-    {
-        $title    = trim((string) ($input['title'] ?? ''));
-        $category = (string) ($input['category'] ?? '');
-        $amount   = filter_var($input['amount'] ?? null, FILTER_VALIDATE_INT);
-        $date     = (string) ($input['expense_date'] ?? '');
-        $note     = trim((string) ($input['note'] ?? ''));
-
-        if ($title === '' || mb_strlen($title) > 150) {
-            return ['Judul wajib diisi (maksimal 150 karakter)', []];
-        }
-        if (! in_array($category, self::CATEGORIES, true)) {
-            return ['Kategori tidak valid', []];
-        }
-        if ($amount === false || $amount < 1 || $amount > 1000000000) {
-            return ['Nominal harus angka lebih dari 0', []];
-        }
-        $dt = \DateTime::createFromFormat('Y-m-d', $date);
-        if ($dt === false || $dt->format('Y-m-d') !== $date || (int) $dt->format('Y') < 2000) {
-            return ['Tanggal tidak valid (format YYYY-MM-DD)', []];
-        }
-        if (mb_strlen($note) > 1000) {
-            return ['Catatan maksimal 1000 karakter', []];
-        }
-
-        return [null, [
-            'title'        => $title,
-            'category'     => $category,
-            'amount'       => $amount,
-            'expense_date' => $date,
-            'note'         => $note === '' ? null : $note,
-        ]];
     }
 }
