@@ -53,6 +53,10 @@ $routes->group('api', ['namespace' => 'App\Controllers\Api'], static function ($
         $routes->get('damage-reports/(:num)/photo', 'Owner\DamageReportController::photo/$1');
         $routes->put('damage-reports/(:num)/status', 'Owner\DamageReportController::updateStatus/$1');
         $routes->post('damage-reports/(:num)/to-expense', 'Owner\DamageReportController::toExpense/$1');
+        $routes->get('dashboard/summary', 'Owner\DashboardController::summary');
+        $routes->get('dashboard/finance', 'Owner\DashboardController::finance');
+        $routes->get('dashboard/occupancy', 'Owner\DashboardController::occupancy');
+        $routes->get('dashboard/punctuality', 'Owner\DashboardController::punctuality');
     });
 
     $routes->group('tenant', ['filter' => ['auth', 'tenant']], static function ($routes) {

@@ -1,4 +1,3 @@
-
 import 'package:go_router/go_router.dart';
 
 import '../auth/change_password_page.dart';
@@ -18,6 +17,7 @@ import '../owner/payments/payment_page.dart';
 import '../owner/expenses/expense_page.dart';
 import '../tenant/damages/damage_list_page.dart';
 import '../owner/damages/damage_page.dart';
+import '../owner/dashboard/dashboard_page.dart';
 import 'api_client.dart';
 import 'auth_store.dart';
 
@@ -44,9 +44,7 @@ GoRouter buildRouter(AuthStore auth, ApiClient api) {
       // Arahkan pengguna berdasarkan role.
       final home = auth.role == 'owner' ? '/owner' : '/tenant';
 
-      if (loc == '/welcome' ||
-          loc == '/login' ||
-          loc == '/change-password') {
+      if (loc == '/welcome' || loc == '/login' || loc == '/change-password') {
         return home;
       }
 
@@ -61,10 +59,7 @@ GoRouter buildRouter(AuthStore auth, ApiClient api) {
       return null;
     },
     routes: [
-      GoRoute(
-        path: '/welcome',
-        builder: (_, __) => const WelcomePage(),
-      ),
+      GoRoute(path: '/welcome', builder: (_, __) => const WelcomePage()),
       GoRoute(
         path: '/login',
         builder: (_, __) => LoginPage(auth: auth, api: api),
@@ -108,6 +103,10 @@ GoRouter buildRouter(AuthStore auth, ApiClient api) {
           GoRoute(
             path: 'damages',
             builder: (_, __) => OwnerDamagePage(api: api),
+          ),
+          GoRoute(
+            path: 'dashboard',
+            builder: (_, __) => DashboardPage(api: api),
           ),
         ],
       ),
