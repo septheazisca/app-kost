@@ -1,5 +1,5 @@
-
 import 'package:flutter/material.dart';
+
 import '../../core/api_client.dart';
 import '../../core/utils.dart';
 import '../../shared/snack.dart';
@@ -8,6 +8,10 @@ import 'tenant.dart';
 import 'tenant_detail_page.dart';
 import 'tenant_form_page.dart';
 import 'tenant_repository.dart';
+import '../../shared/owner_management_sheet.dart';
+import '../../shared/owner_bottom_nav.dart';
+
+import 'package:go_router/go_router.dart';
 
 const Color primaryPurple = Color(0xFFA855E8);
 const Color lightPurple = Color(0xFFF3EDFA);
@@ -50,6 +54,28 @@ class _TenantPageState extends State<TenantPage> {
           t.phone.toLowerCase().contains(query) ||
           t.roomNumber.toString().toLowerCase().contains(query);
     }).toList();
+  }
+
+  void _onNavigationTap(int index) {
+    if (index == 3) {
+      OwnerManagementSheet.show(context);
+      return;
+    }
+
+    switch (index) {
+      case 0:
+        context.go('/owner');
+        break;
+      case 1:
+        context.go('/owner/invoices');
+        break;
+      case 2:
+        context.go('/owner/payments');
+        break;
+      case 4:
+        context.go('/owner/settings');
+        break;
+    }
   }
 
   @override
@@ -98,10 +124,7 @@ class _TenantPageState extends State<TenantPage> {
     final saved = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
-        builder: (_) => TenantFormPage(
-          repo: _repo,
-          roomRepo: _roomRepo,
-        ),
+        builder: (_) => TenantFormPage(repo: _repo, roomRepo: _roomRepo),
       ),
     );
 
@@ -120,11 +143,8 @@ class _TenantPageState extends State<TenantPage> {
     await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => TenantDetailPage(
-          repo: _repo,
-          roomRepo: _roomRepo,
-          tenantId: t.id,
-        ),
+        builder: (_) =>
+            TenantDetailPage(repo: _repo, roomRepo: _roomRepo, tenantId: t.id),
       ),
     );
 
@@ -145,6 +165,11 @@ class _TenantPageState extends State<TenantPage> {
     final filtered = _filteredItems;
 
     return Scaffold(
+      bottomNavigationBar: OwnerBottomNav(
+        currentIndex: 3, // Sesuaikan dengan halaman
+        onTap: _onNavigationTap,
+      ),
+
       backgroundColor: pageBackground,
 
       appBar: AppBar(
@@ -188,10 +213,7 @@ class _TenantPageState extends State<TenantPage> {
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [
-                      Color(0xFFC16BEA),
-                      Color(0xFFA855E8),
-                    ],
+                    colors: [Color(0xFFC16BEA), Color(0xFFA855E8)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -218,10 +240,7 @@ class _TenantPageState extends State<TenantPage> {
                     const SizedBox(height: 5),
                     const Text(
                       'Kelola data penghuni dan status penyewa kost.',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: Colors.white,
-                      ),
+                      style: TextStyle(fontSize: 11, color: Colors.white),
                     ),
                     const SizedBox(height: 18),
 
@@ -289,16 +308,11 @@ class _TenantPageState extends State<TenantPage> {
                               _searchController.clear();
                               setState(() => _search = '');
                             },
-                            icon: const Icon(
-                              Icons.close,
-                              size: 18,
-                            ),
+                            icon: const Icon(Icons.close, size: 18),
                           )
                         : null,
                     border: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(
-                      vertical: 13,
-                    ),
+                    contentPadding: const EdgeInsets.symmetric(vertical: 13),
                   ),
                 ),
               ),
@@ -361,10 +375,7 @@ class _TenantPageState extends State<TenantPage> {
                   ),
                   Text(
                     '${filtered.length} penyewa',
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: Colors.grey,
-                    ),
+                    style: const TextStyle(fontSize: 11, color: Colors.grey),
                   ),
                 ],
               ),
@@ -377,12 +388,9 @@ class _TenantPageState extends State<TenantPage> {
               const Padding(
                 padding: EdgeInsets.only(top: 45),
                 child: Center(
-                  child: CircularProgressIndicator(
-                    color: primaryPurple,
-                  ),
+                  child: CircularProgressIndicator(color: primaryPurple),
                 ),
               )
-
             // ERROR
             else if (_error != null)
               Padding(
@@ -398,10 +406,7 @@ class _TenantPageState extends State<TenantPage> {
                     Text(
                       _error!,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Colors.grey,
-                        fontSize: 12,
-                      ),
+                      style: const TextStyle(color: Colors.grey, fontSize: 12),
                     ),
                     const SizedBox(height: 12),
                     OutlinedButton(
@@ -411,7 +416,6 @@ class _TenantPageState extends State<TenantPage> {
                   ],
                 ),
               )
-
             // DATA KOSONG
             else if (filtered.isEmpty)
               Padding(
@@ -433,17 +437,13 @@ class _TenantPageState extends State<TenantPage> {
                       _search.isNotEmpty
                           ? 'Penyewa tidak ditemukan'
                           : _status == 'active'
-                              ? 'Belum ada penyewa aktif'
-                              : 'Belum ada penyewa nonaktif',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey,
-                      ),
+                          ? 'Belum ada penyewa aktif'
+                          : 'Belum ada penyewa nonaktif',
+                      style: const TextStyle(fontSize: 12, color: Colors.grey),
                     ),
                   ],
                 ),
               )
-
             // DAFTAR CARD PENYEWA
             else
               ...filtered.map(
@@ -582,31 +582,18 @@ class _TenantPageState extends State<TenantPage> {
   }
 
   // CARD STATISTIK HEADER
-  Widget _statCard(
-    IconData icon,
-    String value,
-    String label,
-  ) {
+  Widget _statCard(IconData icon, String value, String label) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 10,
-        vertical: 12,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
       decoration: BoxDecoration(
         color: Colors.white.withOpacity(0.20),
         borderRadius: BorderRadius.circular(13),
-        border: Border.all(
-          color: Colors.white.withOpacity(0.25),
-        ),
+        border: Border.all(color: Colors.white.withOpacity(0.25)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            icon,
-            color: Colors.white,
-            size: 19,
-          ),
+          Icon(icon, color: Colors.white, size: 19),
           const SizedBox(height: 9),
           Text(
             value,
@@ -619,10 +606,7 @@ class _TenantPageState extends State<TenantPage> {
           const SizedBox(height: 3),
           Text(
             label,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 10,
-            ),
+            style: const TextStyle(color: Colors.white, fontSize: 10),
           ),
         ],
       ),
@@ -640,10 +624,7 @@ class _TenantPageState extends State<TenantPage> {
       onTap: onTap,
       borderRadius: BorderRadius.circular(20),
       child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 17,
-          vertical: 9,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 9),
         decoration: BoxDecoration(
           color: selected ? primaryPurple : Colors.white,
           borderRadius: BorderRadius.circular(20),
@@ -665,9 +646,7 @@ class _TenantPageState extends State<TenantPage> {
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
-                color: selected
-                    ? Colors.white.withOpacity(0.85)
-                    : Colors.grey,
+                color: selected ? Colors.white.withOpacity(0.85) : Colors.grey,
               ),
             ),
           ],

@@ -1,5 +1,5 @@
-
 import 'package:flutter/material.dart';
+
 import '../../core/api_client.dart';
 import '../../core/utils.dart';
 import '../../shared/snack.dart';
@@ -8,14 +8,15 @@ import 'room.dart';
 import 'room_detail_page.dart';
 import 'room_form_page.dart';
 import 'room_repository.dart';
+import '../../shared/owner_management_sheet.dart';
+import '../../shared/owner_bottom_nav.dart';
+
+import 'package:go_router/go_router.dart';
 
 class RoomPage extends StatefulWidget {
   final ApiClient api;
 
-  const RoomPage({
-    super.key,
-    required this.api,
-  });
+  const RoomPage({super.key, required this.api});
 
   @override
   State<RoomPage> createState() => _RoomPageState();
@@ -39,6 +40,28 @@ class _RoomPageState extends State<RoomPage> {
   List<Room> _items = [];
   bool _loading = true;
   String? _error;
+
+  void _onNavigationTap(int index) {
+    if (index == 3) {
+      OwnerManagementSheet.show(context);
+      return;
+    }
+
+    switch (index) {
+      case 0:
+        context.go('/owner');
+        break;
+      case 1:
+        context.go('/owner/invoices');
+        break;
+      case 2:
+        context.go('/owner/payments');
+        break;
+      case 4:
+        context.go('/owner/settings');
+        break;
+    }
+  }
 
   @override
   void initState() {
@@ -73,10 +96,7 @@ class _RoomPageState extends State<RoomPage> {
     final saved = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
-        builder: (_) => RoomFormPage(
-          repo: _repo,
-          facilityRepo: _facilityRepo,
-        ),
+        builder: (_) => RoomFormPage(repo: _repo, facilityRepo: _facilityRepo),
       ),
     );
 
@@ -127,15 +147,18 @@ class _RoomPageState extends State<RoomPage> {
     }).toList();
   }
 
-  int get _occupiedCount =>
-      _items.where((room) => room.occupied).length;
+  int get _occupiedCount => _items.where((room) => room.occupied).length;
 
-  int get _vacantCount =>
-      _items.where((room) => !room.occupied).length;
+  int get _vacantCount => _items.where((room) => !room.occupied).length;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      bottomNavigationBar: OwnerBottomNav(
+        currentIndex: 3, // Sesuaikan dengan halaman
+        onTap: _onNavigationTap,
+      ),
+
       backgroundColor: bgSoft,
 
       appBar: AppBar(
@@ -155,10 +178,7 @@ class _RoomPageState extends State<RoomPage> {
           IconButton(
             onPressed: _load,
             tooltip: 'Muat ulang',
-            icon: const Icon(
-              Icons.refresh_rounded,
-              color: textMuted,
-            ),
+            icon: const Icon(Icons.refresh_rounded, color: textMuted),
           ),
           const SizedBox(width: 6),
         ],
@@ -191,10 +211,7 @@ class _RoomPageState extends State<RoomPage> {
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [
-                        Color(0xFFC484F5),
-                        Color(0xFFA855E8),
-                      ],
+                      colors: [Color(0xFFC484F5), Color(0xFFA855E8)],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
@@ -275,27 +292,18 @@ class _RoomPageState extends State<RoomPage> {
                     ),
                     filled: true,
                     fillColor: Colors.white,
-                    contentPadding: const EdgeInsets.symmetric(
-                      vertical: 14,
-                    ),
+                    contentPadding: const EdgeInsets.symmetric(vertical: 14),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(13),
-                      borderSide: const BorderSide(
-                        color: borderColor,
-                      ),
+                      borderSide: const BorderSide(color: borderColor),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(13),
-                      borderSide: const BorderSide(
-                        color: borderColor,
-                      ),
+                      borderSide: const BorderSide(color: borderColor),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(13),
-                      borderSide: const BorderSide(
-                        color: primary,
-                        width: 1.5,
-                      ),
+                      borderSide: const BorderSide(color: primary, width: 1.5),
                     ),
                   ),
                 ),
@@ -323,20 +331,11 @@ class _RoomPageState extends State<RoomPage> {
                       scrollDirection: Axis.horizontal,
                       child: Row(
                         children: [
-                          _buildFilterChip(
-                            label: 'Semua',
-                            value: null,
-                          ),
+                          _buildFilterChip(label: 'Semua', value: null),
                           const SizedBox(width: 9),
-                          _buildFilterChip(
-                            label: 'Kosong',
-                            value: 'vacant',
-                          ),
+                          _buildFilterChip(label: 'Kosong', value: 'vacant'),
                           const SizedBox(width: 9),
-                          _buildFilterChip(
-                            label: 'Terisi',
-                            value: 'occupied',
-                          ),
+                          _buildFilterChip(label: 'Terisi', value: 'occupied'),
                         ],
                       ),
                     ),
@@ -362,10 +361,7 @@ class _RoomPageState extends State<RoomPage> {
                     ),
                     Text(
                       '${_filteredItems.length} kamar',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: textMuted,
-                      ),
+                      style: const TextStyle(fontSize: 12, color: textMuted),
                     ),
                   ],
                 ),
@@ -377,12 +373,9 @@ class _RoomPageState extends State<RoomPage> {
               const SliverFillRemaining(
                 hasScrollBody: false,
                 child: Center(
-                  child: CircularProgressIndicator(
-                    color: primaryDark,
-                  ),
+                  child: CircularProgressIndicator(color: primaryDark),
                 ),
               )
-
             // ERROR
             else if (_error != null)
               SliverFillRemaining(
@@ -422,7 +415,6 @@ class _RoomPageState extends State<RoomPage> {
                   ),
                 ),
               )
-
             // EMPTY
             else if (_filteredItems.isEmpty)
               SliverFillRemaining(
@@ -460,29 +452,22 @@ class _RoomPageState extends State<RoomPage> {
                         const Text(
                           'Tambahkan kamar untuk mulai mengelola data kost.',
                           textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: textMuted,
-                            fontSize: 12,
-                          ),
+                          style: TextStyle(color: textMuted, fontSize: 12),
                         ),
                       ],
                     ),
                   ),
                 ),
               )
-
             // ROOM LIST
             else
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
                 sliver: SliverList(
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) {
-                      final room = _filteredItems[index];
-                      return _buildRoomCard(room);
-                    },
-                    childCount: _filteredItems.length,
-                  ),
+                  delegate: SliverChildBuilderDelegate((context, index) {
+                    final room = _filteredItems[index];
+                    return _buildRoomCard(room);
+                  }, childCount: _filteredItems.length),
                 ),
               ),
           ],
@@ -499,25 +484,16 @@ class _RoomPageState extends State<RoomPage> {
   }) {
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 10,
-          vertical: 12,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
         decoration: BoxDecoration(
           color: Colors.white.withOpacity(0.18),
           borderRadius: BorderRadius.circular(13),
-          border: Border.all(
-            color: Colors.white.withOpacity(0.25),
-          ),
+          border: Border.all(color: Colors.white.withOpacity(0.25)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(
-              icon,
-              color: Colors.white,
-              size: 19,
-            ),
+            Icon(icon, color: Colors.white, size: 19),
             const SizedBox(height: 9),
             Text(
               value,
@@ -544,10 +520,7 @@ class _RoomPageState extends State<RoomPage> {
   }
 
   // FILTER CHIP
-  Widget _buildFilterChip({
-    required String label,
-    required String? value,
-  }) {
+  Widget _buildFilterChip({required String label, required String? value}) {
     final selected = _status == value;
 
     return InkWell(
@@ -555,16 +528,11 @@ class _RoomPageState extends State<RoomPage> {
       borderRadius: BorderRadius.circular(30),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(
-          horizontal: 18,
-          vertical: 10,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
         decoration: BoxDecoration(
           color: selected ? primary : Colors.white,
           borderRadius: BorderRadius.circular(30),
-          border: Border.all(
-            color: selected ? primary : borderColor,
-          ),
+          border: Border.all(color: selected ? primary : borderColor),
         ),
         child: Text(
           label,

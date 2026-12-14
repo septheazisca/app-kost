@@ -7,6 +7,9 @@ import '../../shared/snack.dart';
 import 'facility.dart';
 import 'facility_form_dialog.dart';
 import 'facility_repository.dart';
+import '../../shared/owner_management_sheet.dart';
+import '../../shared/owner_bottom_nav.dart';
+import 'package:go_router/go_router.dart';
 
 class FacilityPage extends StatefulWidget {
   final ApiClient api;
@@ -18,6 +21,28 @@ class FacilityPage extends StatefulWidget {
 }
 
 class _FacilityPageState extends State<FacilityPage> {
+  void _onNavigationTap(int index) {
+    if (index == 3) {
+      OwnerManagementSheet.show(context);
+      return;
+    }
+
+    switch (index) {
+      case 0:
+        context.go('/owner');
+        break;
+      case 1:
+        context.go('/owner/invoices');
+        break;
+      case 2:
+        context.go('/owner/payments');
+        break;
+      case 4:
+        context.go('/owner/settings');
+        break;
+    }
+  }
+
   static const Color primary = Color(0xFFC484F5);
   static const Color primaryDark = Color(0xFFA855E8);
   static const Color primaryLight = Color(0xFFE9D0FC);
@@ -217,8 +242,12 @@ class _FacilityPageState extends State<FacilityPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: bgSoft,
+      bottomNavigationBar: OwnerBottomNav(
+        currentIndex: 3, // Sesuaikan dengan halaman
+        onTap: _onNavigationTap,
+      ),
 
+      backgroundColor: bgSoft,
       appBar: AppBar(
         backgroundColor: Colors.white,
         surfaceTintColor: Colors.white,

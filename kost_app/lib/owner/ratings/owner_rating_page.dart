@@ -1,10 +1,13 @@
-
 import 'package:flutter/material.dart';
 
 import '../../core/api_client.dart';
 import '../../core/utils.dart';
 import '../../shared/load_view.dart';
 import '../../shared/star_rating.dart';
+import '../../shared/owner_management_sheet.dart';
+import '../../shared/owner_bottom_nav.dart';
+
+import 'package:go_router/go_router.dart';
 
 const Color primaryPurple = Color(0xFFA855E8);
 const Color lightPurple = Color(0xFFF3EDFA);
@@ -13,19 +16,42 @@ const Color pageBackground = Color(0xFFF8F7FA);
 class OwnerRatingPage extends StatelessWidget {
   final ApiClient api;
 
-  const OwnerRatingPage({
-    super.key,
-    required this.api,
-  });
+  const OwnerRatingPage({super.key, required this.api});
 
   Future<Map<String, dynamic>> _load() async {
     final res = await api.dio.get('/api/owner/ratings');
     return res.data['data'] as Map<String, dynamic>;
   }
 
+  void _onNavigationTap(BuildContext context, int index) {
+    if (index == 3) {
+      OwnerManagementSheet.show(context);
+      return;
+    }
+
+    switch (index) {
+      case 0:
+        context.go('/owner');
+        break;
+      case 1:
+        context.go('/owner/invoices');
+        break;
+      case 2:
+        context.go('/owner/payments');
+        break;
+      case 4:
+        context.go('/owner/settings');
+        break;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      bottomNavigationBar: OwnerBottomNav(
+        currentIndex: 3, // Sesuaikan dengan halaman
+        onTap: (index) => _onNavigationTap(context, index),
+      ),
       backgroundColor: pageBackground,
       appBar: AppBar(
         backgroundColor: Colors.white,
@@ -39,9 +65,7 @@ class OwnerRatingPage extends StatelessWidget {
             fontWeight: FontWeight.w600,
           ),
         ),
-        iconTheme: const IconThemeData(
-          color: Color(0xFF333333),
-        ),
+        iconTheme: const IconThemeData(color: Color(0xFF333333)),
       ),
       body: LoadView<Map<String, dynamic>>(
         loader: _load,
@@ -51,8 +75,7 @@ class OwnerRatingPage extends StatelessWidget {
               ? 0.0
               : double.parse('${d['average']}');
 
-          final ratings =
-              (d['ratings'] as List).cast<Map<String, dynamic>>();
+          final ratings = (d['ratings'] as List).cast<Map<String, dynamic>>();
 
           return ListView(
             padding: const EdgeInsets.all(16),
@@ -63,10 +86,7 @@ class OwnerRatingPage extends StatelessWidget {
                 padding: const EdgeInsets.all(22),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [
-                      Color(0xFFC16BEA),
-                      Color(0xFFA855E8),
-                    ],
+                    colors: [Color(0xFFC16BEA), Color(0xFFA855E8)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -92,10 +112,7 @@ class OwnerRatingPage extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    StarDisplay(
-                      value: average,
-                      size: 27,
-                    ),
+                    StarDisplay(value: average, size: 27),
                     const SizedBox(height: 10),
                     Text(
                       count == 0
@@ -179,18 +196,14 @@ class OwnerRatingPage extends StatelessWidget {
                       Text(
                         'Ulasan dari penyewa akan muncul di sini.',
                         textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: Colors.grey,
-                          fontSize: 13,
-                        ),
+                        style: TextStyle(color: Colors.grey, fontSize: 13),
                       ),
                     ],
                   ),
                 )
               else
-                for (final r in ratings)
-                  _ratingCard(r),
-              
+                for (final r in ratings) _ratingCard(r),
+
               const SizedBox(height: 16),
             ],
           );
@@ -246,10 +259,7 @@ class OwnerRatingPage extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       'Kamar ${r['room_number'] ?? '-'}',
-                      style: const TextStyle(
-                        color: Colors.grey,
-                        fontSize: 12,
-                      ),
+                      style: const TextStyle(color: Colors.grey, fontSize: 12),
                     ),
                   ],
                 ),
@@ -279,16 +289,10 @@ class OwnerRatingPage extends StatelessWidget {
               Expanded(
                 child: Text(
                   periodLabel(r['period']),
-                  style: const TextStyle(
-                    color: Colors.grey,
-                    fontSize: 12,
-                  ),
+                  style: const TextStyle(color: Colors.grey, fontSize: 12),
                 ),
               ),
-              StarDisplay(
-                value: score,
-                size: 18,
-              ),
+              StarDisplay(value: score, size: 18),
             ],
           ),
 

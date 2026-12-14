@@ -1,11 +1,15 @@
-
 import 'package:flutter/material.dart';
+
 import '../../core/api_client.dart';
 import '../../core/utils.dart';
 import '../../shared/invoice.dart';
 import '../../shared/snack.dart';
 import 'invoice_detail_page.dart';
 import 'invoice_repository.dart';
+import '../../shared/owner_management_sheet.dart';
+import '../../shared/owner_bottom_nav.dart';
+
+import 'package:go_router/go_router.dart';
 
 const Color primaryPurple = Color(0xFFA855E8);
 const Color lightPurple = Color(0xFFF3EDFA);
@@ -21,6 +25,28 @@ class InvoicePage extends StatefulWidget {
 }
 
 class _InvoicePageState extends State<InvoicePage> {
+  void _onNavigationTap(int index) {
+    if (index == 3) {
+      OwnerManagementSheet.show(context);
+      return;
+    }
+
+    switch (index) {
+      case 0:
+        context.go('/owner');
+        break;
+      case 1:
+        context.go('/owner/invoices');
+        break;
+      case 2:
+        context.go('/owner/payments');
+        break;
+      case 4:
+        context.go('/owner/settings');
+        break;
+    }
+  }
+
   late final _repo = InvoiceRepository(widget.api);
 
   String? _period = recentPeriods()[1];
@@ -53,10 +79,7 @@ class _InvoicePageState extends State<InvoicePage> {
     }
 
     try {
-      final data = await _repo.list(
-        period: _period,
-        status: _status,
-      );
+      final data = await _repo.list(period: _period, status: _status);
 
       if (mounted) {
         setState(() => _items = data);
@@ -101,10 +124,7 @@ class _InvoicePageState extends State<InvoicePage> {
     await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => InvoiceDetailPage(
-          repo: _repo,
-          invoiceId: inv.id,
-        ),
+        builder: (_) => InvoiceDetailPage(repo: _repo, invoiceId: inv.id),
       ),
     );
 
@@ -114,6 +134,11 @@ class _InvoicePageState extends State<InvoicePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      bottomNavigationBar: OwnerBottomNav(
+        currentIndex: 1, // Sesuaikan dengan halaman
+        onTap: _onNavigationTap,
+      ),
+
       backgroundColor: pageBackground,
       appBar: AppBar(
         backgroundColor: Colors.white,
@@ -143,9 +168,7 @@ class _InvoicePageState extends State<InvoicePage> {
       body: Column(
         children: [
           _buildFilterSection(),
-          Expanded(
-            child: _buildInvoiceList(),
-          ),
+          Expanded(child: _buildInvoiceList()),
         ],
       ),
     );
@@ -185,10 +208,7 @@ class _InvoicePageState extends State<InvoicePage> {
                 const SizedBox(width: 10),
                 const Text(
                   'Periode',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: Color(0xFF666666),
-                  ),
+                  style: TextStyle(fontSize: 13, color: Color(0xFF666666)),
                 ),
                 const Spacer(),
                 DropdownButtonHideUnderline(
@@ -210,10 +230,7 @@ class _InvoicePageState extends State<InvoicePage> {
                         child: Text('Semua periode'),
                       ),
                       for (final p in recentPeriods())
-                        DropdownMenuItem(
-                          value: p,
-                          child: Text(periodLabel(p)),
-                        ),
+                        DropdownMenuItem(value: p, child: Text(periodLabel(p))),
                     ],
                     onChanged: (v) {
                       setState(() => _period = v);
@@ -287,9 +304,7 @@ class _InvoicePageState extends State<InvoicePage> {
   Widget _buildInvoiceList() {
     if (_loading && _items.isEmpty) {
       return const Center(
-        child: CircularProgressIndicator(
-          color: primaryPurple,
-        ),
+        child: CircularProgressIndicator(color: primaryPurple),
       );
     }
 
@@ -309,10 +324,7 @@ class _InvoicePageState extends State<InvoicePage> {
               Text(
                 _error!,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Color(0xFF666666),
-                  fontSize: 13,
-                ),
+                style: const TextStyle(color: Color(0xFF666666), fontSize: 13),
               ),
               const SizedBox(height: 12),
               FilledButton(
@@ -363,10 +375,7 @@ class _InvoicePageState extends State<InvoicePage> {
       color: primaryPurple,
       onRefresh: _load,
       child: ListView.builder(
-        padding: const EdgeInsets.only(
-          top: 10,
-          bottom: 90,
-        ),
+        padding: const EdgeInsets.only(top: 10, bottom: 90),
         physics: const AlwaysScrollableScrollPhysics(),
         itemCount: _items.length,
         itemBuilder: (context, index) {
@@ -471,8 +480,7 @@ class _GeneratePeriodDialog extends StatefulWidget {
   const _GeneratePeriodDialog();
 
   @override
-  State<_GeneratePeriodDialog> createState() =>
-      _GeneratePeriodDialogState();
+  State<_GeneratePeriodDialog> createState() => _GeneratePeriodDialogState();
 }
 
 class _GeneratePeriodDialogState extends State<_GeneratePeriodDialog> {
@@ -482,17 +490,13 @@ class _GeneratePeriodDialogState extends State<_GeneratePeriodDialog> {
   Widget build(BuildContext context) {
     return Theme(
       data: Theme.of(context).copyWith(
-        colorScheme: Theme.of(context).colorScheme.copyWith(
-              primary: primaryPurple,
-              surface: Colors.white,
-            ),
+        colorScheme: Theme.of(context).colorScheme
+            .copyWith(primary: primaryPurple, surface: Colors.white),
       ),
       child: AlertDialog(
         backgroundColor: Colors.white,
         surfaceTintColor: Colors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         title: const Text(
           'Buat tagihan',
           style: TextStyle(
@@ -543,10 +547,7 @@ class _GeneratePeriodDialogState extends State<_GeneratePeriodDialog> {
               ),
               items: [
                 for (final p in recentPeriods())
-                  DropdownMenuItem(
-                    value: p,
-                    child: Text(periodLabel(p)),
-                  ),
+                  DropdownMenuItem(value: p, child: Text(periodLabel(p))),
               ],
               onChanged: (v) {
                 if (v != null) {

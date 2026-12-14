@@ -1,5 +1,5 @@
-
 import 'package:flutter/material.dart';
+
 import '../../core/api_client.dart';
 import '../../core/utils.dart';
 import '../../shared/confirm_dialog.dart';
@@ -7,6 +7,10 @@ import '../../shared/snack.dart';
 import 'expense.dart';
 import 'expense_form_page.dart';
 import 'expense_repository.dart';
+import '../../shared/owner_management_sheet.dart';
+import '../../shared/owner_bottom_nav.dart';
+
+import 'package:go_router/go_router.dart';
 
 const Color primaryPurple = Color(0xFFA855E8);
 const Color lightPurple = Color(0xFFF3EDFA);
@@ -22,6 +26,28 @@ class ExpensePage extends StatefulWidget {
 }
 
 class _ExpensePageState extends State<ExpensePage> {
+  void _onNavigationTap(int index) {
+    if (index == 3) {
+      OwnerManagementSheet.show(context);
+      return;
+    }
+
+    switch (index) {
+      case 0:
+        context.go('/owner');
+        break;
+      case 1:
+        context.go('/owner/invoices');
+        break;
+      case 2:
+        context.go('/owner/payments');
+        break;
+      case 4:
+        context.go('/owner/settings');
+        break;
+    }
+  }
+
   late final _repo = ExpenseRepository(widget.api);
 
   final TextEditingController _searchController = TextEditingController();
@@ -85,10 +111,7 @@ class _ExpensePageState extends State<ExpensePage> {
     final saved = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
-        builder: (_) => ExpenseFormPage(
-          repo: _repo,
-          expense: expense,
-        ),
+        builder: (_) => ExpenseFormPage(repo: _repo, expense: expense),
       ),
     );
 
@@ -96,9 +119,7 @@ class _ExpensePageState extends State<ExpensePage> {
       if (mounted) {
         showSnack(
           context,
-          expense == null
-              ? 'Pengeluaran dicatat'
-              : 'Pengeluaran diperbarui',
+          expense == null ? 'Pengeluaran dicatat' : 'Pengeluaran diperbarui',
         );
       }
       _load();
@@ -145,6 +166,11 @@ class _ExpensePageState extends State<ExpensePage> {
     final filtered = _filteredItems;
 
     return Scaffold(
+      bottomNavigationBar: OwnerBottomNav(
+        currentIndex: 3, // Sesuaikan dengan halaman
+        onTap: _onNavigationTap,
+      ),
+
       backgroundColor: pageBackground,
 
       appBar: AppBar(
@@ -159,9 +185,7 @@ class _ExpensePageState extends State<ExpensePage> {
         backgroundColor: Colors.white,
         surfaceTintColor: Colors.white,
         elevation: 0,
-        iconTheme: const IconThemeData(
-          color: Color(0xFF333333),
-        ),
+        iconTheme: const IconThemeData(color: Color(0xFF333333)),
       ),
 
       floatingActionButton: FloatingActionButton.extended(
@@ -172,9 +196,7 @@ class _ExpensePageState extends State<ExpensePage> {
         icon: const Icon(Icons.add),
         label: const Text(
           'Catat',
-          style: TextStyle(
-            fontWeight: FontWeight.w600,
-          ),
+          style: TextStyle(fontWeight: FontWeight.w600),
         ),
       ),
 
@@ -192,10 +214,7 @@ class _ExpensePageState extends State<ExpensePage> {
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [
-                      Color(0xFFC16BEA),
-                      Color(0xFFA855E8),
-                    ],
+                    colors: [Color(0xFFC16BEA), Color(0xFFA855E8)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -224,10 +243,7 @@ class _ExpensePageState extends State<ExpensePage> {
 
                     const Text(
                       'Catat dan pantau biaya operasional kost.',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: Colors.white,
-                      ),
+                      style: TextStyle(fontSize: 11, color: Colors.white),
                     ),
 
                     const SizedBox(height: 18),
@@ -295,10 +311,7 @@ class _ExpensePageState extends State<ExpensePage> {
 
                         const Text(
                           'Bulan',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.grey,
-                          ),
+                          style: TextStyle(fontSize: 12, color: Colors.grey),
                         ),
 
                         const SizedBox(width: 8),
@@ -372,16 +385,11 @@ class _ExpensePageState extends State<ExpensePage> {
                               _searchController.clear();
                               setState(() => _search = '');
                             },
-                            icon: const Icon(
-                              Icons.close,
-                              size: 18,
-                            ),
+                            icon: const Icon(Icons.close, size: 18),
                           )
                         : null,
                     border: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(
-                      vertical: 13,
-                    ),
+                    contentPadding: const EdgeInsets.symmetric(vertical: 13),
                   ),
                 ),
               ),
@@ -407,10 +415,7 @@ class _ExpensePageState extends State<ExpensePage> {
 
                   Text(
                     '${filtered.length} pengeluaran',
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: Colors.grey,
-                    ),
+                    style: const TextStyle(fontSize: 11, color: Colors.grey),
                   ),
                 ],
               ),
@@ -423,12 +428,9 @@ class _ExpensePageState extends State<ExpensePage> {
               const Padding(
                 padding: EdgeInsets.only(top: 45),
                 child: Center(
-                  child: CircularProgressIndicator(
-                    color: primaryPurple,
-                  ),
+                  child: CircularProgressIndicator(color: primaryPurple),
                 ),
               )
-
             // ERROR
             else if (_error != null)
               Padding(
@@ -446,10 +448,7 @@ class _ExpensePageState extends State<ExpensePage> {
                     Text(
                       _error!,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey,
-                      ),
+                      style: const TextStyle(fontSize: 12, color: Colors.grey),
                     ),
 
                     const SizedBox(height: 12),
@@ -464,7 +463,6 @@ class _ExpensePageState extends State<ExpensePage> {
                   ],
                 ),
               )
-
             // DATA KOSONG
             else if (filtered.isEmpty)
               Padding(
@@ -488,15 +486,11 @@ class _ExpensePageState extends State<ExpensePage> {
                       _search.isNotEmpty
                           ? 'Pengeluaran tidak ditemukan'
                           : 'Belum ada pengeluaran',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey,
-                      ),
+                      style: const TextStyle(fontSize: 12, color: Colors.grey),
                     ),
                   ],
                 ),
               )
-
             // DAFTAR CARD
             else
               ...filtered.map(
@@ -668,31 +662,18 @@ class _ExpensePageState extends State<ExpensePage> {
   }
 
   // CARD STATISTIK
-  Widget _statCard(
-    IconData icon,
-    String value,
-    String label,
-  ) {
+  Widget _statCard(IconData icon, String value, String label) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 11,
-        vertical: 12,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 12),
       decoration: BoxDecoration(
         color: Colors.white.withOpacity(0.20),
         borderRadius: BorderRadius.circular(13),
-        border: Border.all(
-          color: Colors.white.withOpacity(0.25),
-        ),
+        border: Border.all(color: Colors.white.withOpacity(0.25)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            icon,
-            color: Colors.white,
-            size: 19,
-          ),
+          Icon(icon, color: Colors.white, size: 19),
 
           const SizedBox(height: 9),
 
@@ -711,10 +692,7 @@ class _ExpensePageState extends State<ExpensePage> {
 
           Text(
             label,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 10,
-            ),
+            style: const TextStyle(color: Colors.white, fontSize: 10),
           ),
         ],
       ),

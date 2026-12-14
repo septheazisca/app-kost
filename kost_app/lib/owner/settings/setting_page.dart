@@ -1,20 +1,17 @@
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api_client.dart';
 import '../../core/auth_store.dart';
 import '../../shared/snack.dart';
+import '../../shared/owner_management_sheet.dart';
+import '../../shared/owner_bottom_nav.dart';
 
 class SettingPage extends StatefulWidget {
   final ApiClient api;
   final AuthStore auth;
 
-  const SettingPage({
-    super.key,
-    required this.api,
-    required this.auth,
-  });
+  const SettingPage({super.key, required this.api, required this.auth});
 
   @override
   State<SettingPage> createState() => _SettingPageState();
@@ -138,20 +135,14 @@ class _SettingPageState extends State<SettingPage> {
           ),
           content: const Text(
             'Apakah kamu yakin ingin keluar dari akun?',
-            style: TextStyle(
-              color: textMuted,
-              fontSize: 13,
-            ),
+            style: TextStyle(color: textMuted, fontSize: 13),
           ),
           actions: [
             TextButton(
               onPressed: () {
                 Navigator.pop(dialogContext, false);
               },
-              child: const Text(
-                'Batal',
-                style: TextStyle(color: textMuted),
-              ),
+              child: const Text('Batal', style: TextStyle(color: textMuted)),
             ),
             FilledButton(
               style: FilledButton.styleFrom(
@@ -189,6 +180,28 @@ class _SettingPageState extends State<SettingPage> {
     }
   }
 
+  void _onNavigationTap(int index) {
+    if (index == 3) {
+      OwnerManagementSheet.show(context);
+      return;
+    }
+
+    switch (index) {
+      case 0:
+        context.go('/owner');
+        break;
+      case 1:
+        context.go('/owner/invoices');
+        break;
+      case 2:
+        context.go('/owner/payments');
+        break;
+      case 4:
+        context.go('/owner/settings');
+        break;
+    }
+  }
+
   @override
   void dispose() {
     _kost.dispose();
@@ -200,11 +213,7 @@ class _SettingPageState extends State<SettingPage> {
 
   // ================= SECTION HEADER =================
 
-  Widget _sectionHeader(
-    IconData icon,
-    String title,
-    String subtitle,
-  ) {
+  Widget _sectionHeader(IconData icon, String title, String subtitle) {
     return Row(
       children: [
         Container(
@@ -232,10 +241,7 @@ class _SettingPageState extends State<SettingPage> {
               const SizedBox(height: 3),
               Text(
                 subtitle,
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: textMuted,
-                ),
+                style: const TextStyle(fontSize: 12, color: textMuted),
               ),
             ],
           ),
@@ -268,21 +274,11 @@ class _SettingPageState extends State<SettingPage> {
         TextField(
           controller: controller,
           keyboardType: keyboardType,
-          style: const TextStyle(
-            fontSize: 14,
-            color: textDark,
-          ),
+          style: const TextStyle(fontSize: 14, color: textDark),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: const TextStyle(
-              color: Color(0xFFB0A9BC),
-              fontSize: 13,
-            ),
-            prefixIcon: Icon(
-              icon,
-              size: 19,
-              color: primaryDark,
-            ),
+            hintStyle: const TextStyle(color: Color(0xFFB0A9BC), fontSize: 13),
+            prefixIcon: Icon(icon, size: 19, color: primaryDark),
             filled: true,
             fillColor: bgSoft,
             contentPadding: const EdgeInsets.symmetric(
@@ -299,10 +295,7 @@ class _SettingPageState extends State<SettingPage> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(
-                color: primaryDark,
-                width: 1.5,
-              ),
+              borderSide: const BorderSide(color: primaryDark, width: 1.5),
             ),
           ),
         ),
@@ -336,6 +329,11 @@ class _SettingPageState extends State<SettingPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      bottomNavigationBar: OwnerBottomNav(
+        currentIndex: 4, // Sesuaikan dengan halaman
+        onTap: _onNavigationTap,
+      ),
+
       backgroundColor: bgSoft,
       appBar: AppBar(
         backgroundColor: Colors.white,
@@ -358,17 +356,12 @@ class _SettingPageState extends State<SettingPage> {
       ),
 
       body: _loading
-          ? const Center(
-              child: CircularProgressIndicator(
-                color: primaryDark,
-              ),
-            )
+          ? const Center(child: CircularProgressIndicator(color: primaryDark))
           : SingleChildScrollView(
               padding: const EdgeInsets.all(18),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-
                   // HEADER
                   Container(
                     padding: const EdgeInsets.all(20),
@@ -469,22 +462,17 @@ class _SettingPageState extends State<SettingPage> {
                             ),
                             filled: true,
                             fillColor: bgSoft,
-                            contentPadding:
-                                const EdgeInsets.symmetric(
+                            contentPadding: const EdgeInsets.symmetric(
                               horizontal: 14,
                               vertical: 14,
                             ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(
-                                color: borderColor,
-                              ),
+                              borderSide: const BorderSide(color: borderColor),
                             ),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(
-                                color: borderColor,
-                              ),
+                              borderSide: const BorderSide(color: borderColor),
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
@@ -599,9 +587,7 @@ class _SettingPageState extends State<SettingPage> {
                       decoration: BoxDecoration(
                         color: const Color(0xFFFFF1F1),
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: const Color(0xFFFFDADA),
-                        ),
+                        border: Border.all(color: const Color(0xFFFFDADA)),
                       ),
                       child: Row(
                         children: [
@@ -650,14 +636,9 @@ class _SettingPageState extends State<SettingPage> {
                                 strokeWidth: 2,
                               ),
                             )
-                          : const Icon(
-                              Icons.save_rounded,
-                              size: 19,
-                            ),
+                          : const Icon(Icons.save_rounded, size: 19),
                       label: Text(
-                        _saving
-                            ? 'Menyimpan...'
-                            : 'Simpan Pengaturan',
+                        _saving ? 'Menyimpan...' : 'Simpan Pengaturan',
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
@@ -675,17 +656,12 @@ class _SettingPageState extends State<SettingPage> {
                       onPressed: _changePassword,
                       style: OutlinedButton.styleFrom(
                         foregroundColor: primaryDark,
-                        side: const BorderSide(
-                          color: primaryDark,
-                        ),
+                        side: const BorderSide(color: primaryDark),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(13),
                         ),
                       ),
-                      icon: const Icon(
-                        Icons.lock_reset_rounded,
-                        size: 20,
-                      ),
+                      icon: const Icon(Icons.lock_reset_rounded, size: 20),
                       label: const Text(
                         'Ganti Password',
                         style: TextStyle(
@@ -705,9 +681,7 @@ class _SettingPageState extends State<SettingPage> {
                       onPressed: _loggingOut ? null : _logout,
                       style: OutlinedButton.styleFrom(
                         foregroundColor: const Color(0xFFD20D0D),
-                        side: const BorderSide(
-                          color: Color(0xFFFFDADA),
-                        ),
+                        side: const BorderSide(color: Color(0xFFFFDADA)),
                         backgroundColor: const Color(0xFFFFF7F7),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(13),
@@ -722,10 +696,7 @@ class _SettingPageState extends State<SettingPage> {
                                 strokeWidth: 2,
                               ),
                             )
-                          : const Icon(
-                              Icons.logout_rounded,
-                              size: 20,
-                            ),
+                          : const Icon(Icons.logout_rounded, size: 20),
                       label: Text(
                         _loggingOut ? 'Keluar...' : 'Logout',
                         style: const TextStyle(

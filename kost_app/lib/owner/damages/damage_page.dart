@@ -1,10 +1,14 @@
-
 import 'package:flutter/material.dart';
+
 import '../../core/api_client.dart';
 import '../../core/utils.dart';
 import '../../shared/damage_report.dart';
 import 'damage_detail_page.dart';
 import 'damage_repository.dart';
+import '../../shared/owner_management_sheet.dart';
+import '../../shared/owner_bottom_nav.dart';
+
+import 'package:go_router/go_router.dart';
 
 const Color primaryPurple = Color(0xFFA855E8);
 const Color lightPurple = Color(0xFFF3EDFA);
@@ -20,6 +24,28 @@ class OwnerDamagePage extends StatefulWidget {
 }
 
 class _OwnerDamagePageState extends State<OwnerDamagePage> {
+  void _onNavigationTap(int index) {
+    if (index == 3) {
+      OwnerManagementSheet.show(context);
+      return;
+    }
+
+    switch (index) {
+      case 0:
+        context.go('/owner');
+        break;
+      case 1:
+        context.go('/owner/invoices');
+        break;
+      case 2:
+        context.go('/owner/payments');
+        break;
+      case 4:
+        context.go('/owner/settings');
+        break;
+    }
+  }
+
   late final _repo = OwnerDamageRepository(widget.api);
   final TextEditingController _searchController = TextEditingController();
 
@@ -67,8 +93,7 @@ class _OwnerDamagePageState extends State<OwnerDamagePage> {
 
       if (date == null) return false;
 
-      if (_selectedYear != null &&
-          date.year.toString() != _selectedYear) {
+      if (_selectedYear != null && date.year.toString() != _selectedYear) {
         return false;
       }
 
@@ -175,11 +200,8 @@ class _OwnerDamagePageState extends State<OwnerDamagePage> {
     await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => OwnerDamageDetailPage(
-          api: widget.api,
-          repo: _repo,
-          reportId: r.id,
-        ),
+        builder: (_) =>
+            OwnerDamageDetailPage(api: widget.api, repo: _repo, reportId: r.id),
       ),
     );
 
@@ -189,6 +211,10 @@ class _OwnerDamagePageState extends State<OwnerDamagePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      bottomNavigationBar: OwnerBottomNav(
+        currentIndex: 3, // Sesuaikan dengan halaman
+        onTap: _onNavigationTap,
+      ),
       backgroundColor: pageBackground,
       appBar: AppBar(
         backgroundColor: Colors.white,
@@ -208,9 +234,7 @@ class _OwnerDamagePageState extends State<OwnerDamagePage> {
         children: [
           _buildSummary(),
           _buildSearchAndFilter(),
-          Expanded(
-            child: _buildDamageList(),
-          ),
+          Expanded(child: _buildDamageList()),
         ],
       ),
     );
@@ -222,10 +246,7 @@ class _OwnerDamagePageState extends State<OwnerDamagePage> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [
-            Color(0xFFC16BEA),
-            Color(0xFFA855E8),
-          ],
+          colors: [Color(0xFFC16BEA), Color(0xFFA855E8)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -254,7 +275,7 @@ class _OwnerDamagePageState extends State<OwnerDamagePage> {
             _selectedMonth == null && _selectedYear == null
                 ? 'Akumulasi seluruh periode'
                 : '${_selectedMonth != null ? _months[_selectedMonth] : 'Semua bulan'} ${_selectedYear ?? ''}'
-                    .trim(),
+                      .trim(),
             style: TextStyle(
               color: Colors.white.withOpacity(0.85),
               fontSize: 11,
@@ -300,16 +321,11 @@ class _OwnerDamagePageState extends State<OwnerDamagePage> {
   }) {
     return Container(
       constraints: const BoxConstraints(minHeight: 91),
-      padding: const EdgeInsets.symmetric(
-        horizontal: 10,
-        vertical: 11,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
       decoration: BoxDecoration(
         color: Colors.white.withOpacity(0.18),
         borderRadius: BorderRadius.circular(13),
-        border: Border.all(
-          color: Colors.white.withOpacity(0.20),
-        ),
+        border: Border.all(color: Colors.white.withOpacity(0.20)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -359,10 +375,7 @@ class _OwnerDamagePageState extends State<OwnerDamagePage> {
               onChanged: (value) {
                 setState(() => _search = value);
               },
-              style: const TextStyle(
-                fontSize: 13,
-                color: Color(0xFF333333),
-              ),
+              style: const TextStyle(fontSize: 13, color: Color(0xFF333333)),
               decoration: InputDecoration(
                 hintText: 'Cari judul, kamar, atau penyewa...',
                 hintStyle: const TextStyle(
@@ -390,9 +403,7 @@ class _OwnerDamagePageState extends State<OwnerDamagePage> {
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
-                contentPadding: const EdgeInsets.symmetric(
-                  vertical: 13,
-                ),
+                contentPadding: const EdgeInsets.symmetric(vertical: 13),
               ),
             ),
           ),
@@ -436,10 +447,8 @@ class _OwnerDamagePageState extends State<OwnerDamagePage> {
                   value: _selectedYear,
                   items: _availableYears
                       .map(
-                        (year) => DropdownMenuItem(
-                          value: year,
-                          child: Text(year),
-                        ),
+                        (year) =>
+                            DropdownMenuItem(value: year, child: Text(year)),
                       )
                       .toList(),
                   onChanged: (value) {
@@ -541,25 +550,16 @@ class _OwnerDamagePageState extends State<OwnerDamagePage> {
           value: value,
           hint: Text(
             hint,
-            style: const TextStyle(
-              fontSize: 12,
-              color: Color(0xFF777777),
-            ),
+            style: const TextStyle(fontSize: 12, color: Color(0xFF777777)),
           ),
           isExpanded: true,
           icon: const Icon(
             Icons.keyboard_arrow_down_rounded,
             color: primaryPurple,
           ),
-          style: const TextStyle(
-            fontSize: 12,
-            color: Color(0xFF333333),
-          ),
+          style: const TextStyle(fontSize: 12, color: Color(0xFF333333)),
           items: [
-            DropdownMenuItem<String>(
-              value: null,
-              child: Text(hint),
-            ),
+            DropdownMenuItem<String>(value: null, child: Text(hint)),
             ...items,
           ],
           onChanged: onChanged,
@@ -573,9 +573,7 @@ class _OwnerDamagePageState extends State<OwnerDamagePage> {
 
     if (_loading && _items.isEmpty) {
       return const Center(
-        child: CircularProgressIndicator(
-          color: primaryPurple,
-        ),
+        child: CircularProgressIndicator(color: primaryPurple),
       );
     }
 
@@ -595,10 +593,7 @@ class _OwnerDamagePageState extends State<OwnerDamagePage> {
               Text(
                 _error!,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: Color(0xFF666666),
-                ),
+                style: const TextStyle(fontSize: 13, color: Color(0xFF666666)),
               ),
               const SizedBox(height: 16),
               FilledButton(
@@ -637,10 +632,7 @@ class _OwnerDamagePageState extends State<OwnerDamagePage> {
                     ? 'Laporan tidak ditemukan'
                     : 'Tidak ada laporan pada periode ini',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: Color(0xFF888888),
-                ),
+                style: const TextStyle(fontSize: 13, color: Color(0xFF888888)),
               ),
             ),
           ],
@@ -652,10 +644,7 @@ class _OwnerDamagePageState extends State<OwnerDamagePage> {
       color: primaryPurple,
       onRefresh: _load,
       child: ListView.builder(
-        padding: const EdgeInsets.only(
-          top: 10,
-          bottom: 24,
-        ),
+        padding: const EdgeInsets.only(top: 10, bottom: 24),
         physics: const AlwaysScrollableScrollPhysics(),
         itemCount: items.length,
         itemBuilder: (context, index) {

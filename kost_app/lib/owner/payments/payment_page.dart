@@ -1,10 +1,14 @@
-
 import 'package:flutter/material.dart';
+
 import '../../core/api_client.dart';
 import '../../core/utils.dart';
 import 'payment.dart';
 import 'payment_detail_page.dart';
 import 'payment_repository.dart';
+import '../../shared/owner_management_sheet.dart';
+import '../../shared/owner_bottom_nav.dart';
+
+import 'package:go_router/go_router.dart';
 
 const Color primaryPurple = Color(0xFFA855E8);
 const Color lightPurple = Color(0xFFF3EDFA);
@@ -20,6 +24,28 @@ class PaymentPage extends StatefulWidget {
 }
 
 class _PaymentPageState extends State<PaymentPage> {
+  void _onNavigationTap(int index) {
+    if (index == 3) {
+      OwnerManagementSheet.show(context);
+      return;
+    }
+
+    switch (index) {
+      case 0:
+        context.go('/owner');
+        break;
+      case 1:
+        context.go('/owner/invoices');
+        break;
+      case 2:
+        context.go('/owner/payments');
+        break;
+      case 4:
+        context.go('/owner/settings');
+        break;
+    }
+  }
+
   late final _repo = PaymentRepository(widget.api);
   final TextEditingController _searchController = TextEditingController();
 
@@ -89,11 +115,8 @@ class _PaymentPageState extends State<PaymentPage> {
     await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => PaymentDetailPage(
-          api: widget.api,
-          repo: _repo,
-          paymentId: p.id,
-        ),
+        builder: (_) =>
+            PaymentDetailPage(api: widget.api, repo: _repo, paymentId: p.id),
       ),
     );
 
@@ -101,26 +124,31 @@ class _PaymentPageState extends State<PaymentPage> {
   }
 
   Color _chipBackground(String status) => switch (status) {
-        'approved' => const Color(0xFFE8F5E9),
-        'rejected' => const Color(0xFFFFEBEE),
-        _ => lightPurple,
-      };
+    'approved' => const Color(0xFFE8F5E9),
+    'rejected' => const Color(0xFFFFEBEE),
+    _ => lightPurple,
+  };
 
   Color _chipForeground(String status) => switch (status) {
-        'approved' => const Color(0xFF388E3C),
-        'rejected' => const Color(0xFFD32F2F),
-        _ => primaryPurple,
-      };
+    'approved' => const Color(0xFF388E3C),
+    'rejected' => const Color(0xFFD32F2F),
+    _ => primaryPurple,
+  };
 
   IconData _statusIcon(String status) => switch (status) {
-        'approved' => Icons.check_circle_rounded,
-        'rejected' => Icons.cancel_rounded,
-        _ => Icons.hourglass_top_rounded,
-      };
+    'approved' => Icons.check_circle_rounded,
+    'rejected' => Icons.cancel_rounded,
+    _ => Icons.hourglass_top_rounded,
+  };
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      bottomNavigationBar: OwnerBottomNav(
+        currentIndex: 2, // Sesuaikan dengan halaman
+        onTap: _onNavigationTap,
+      ),
+
       backgroundColor: pageBackground,
       appBar: AppBar(
         backgroundColor: Colors.white,
@@ -139,9 +167,7 @@ class _PaymentPageState extends State<PaymentPage> {
       body: Column(
         children: [
           _buildSearchAndFilter(),
-          Expanded(
-            child: _buildPaymentList(),
-          ),
+          Expanded(child: _buildPaymentList()),
         ],
       ),
     );
@@ -166,10 +192,7 @@ class _PaymentPageState extends State<PaymentPage> {
               onChanged: (value) {
                 setState(() => _search = value);
               },
-              style: const TextStyle(
-                fontSize: 13,
-                color: Color(0xFF333333),
-              ),
+              style: const TextStyle(fontSize: 13, color: Color(0xFF333333)),
               decoration: InputDecoration(
                 hintText: 'Cari kamar, penyewa, atau periode...',
                 hintStyle: const TextStyle(
@@ -267,9 +290,7 @@ class _PaymentPageState extends State<PaymentPage> {
 
     if (_loading && _items.isEmpty) {
       return const Center(
-        child: CircularProgressIndicator(
-          color: primaryPurple,
-        ),
+        child: CircularProgressIndicator(color: primaryPurple),
       );
     }
 
@@ -289,10 +310,7 @@ class _PaymentPageState extends State<PaymentPage> {
               Text(
                 _error!,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: Color(0xFF666666),
-                ),
+                style: const TextStyle(fontSize: 13, color: Color(0xFF666666)),
               ),
               const SizedBox(height: 16),
               FilledButton(
@@ -321,8 +339,8 @@ class _PaymentPageState extends State<PaymentPage> {
               _search.isNotEmpty
                   ? Icons.search_off_rounded
                   : _status == 'pending'
-                      ? Icons.mark_email_read_outlined
-                      : Icons.receipt_long_outlined,
+                  ? Icons.mark_email_read_outlined
+                  : Icons.receipt_long_outlined,
               size: 48,
               color: const Color(0xFFBDBDBD),
             ),
@@ -332,13 +350,10 @@ class _PaymentPageState extends State<PaymentPage> {
                 _search.isNotEmpty
                     ? 'Pembayaran tidak ditemukan'
                     : _status == 'pending'
-                        ? 'Tidak ada pembayaran yang menunggu verifikasi'
-                        : 'Belum ada data',
+                    ? 'Tidak ada pembayaran yang menunggu verifikasi'
+                    : 'Belum ada data',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: Color(0xFF888888),
-                ),
+                style: const TextStyle(fontSize: 13, color: Color(0xFF888888)),
               ),
             ),
           ],
@@ -350,10 +365,7 @@ class _PaymentPageState extends State<PaymentPage> {
       color: primaryPurple,
       onRefresh: _load,
       child: ListView.builder(
-        padding: const EdgeInsets.only(
-          top: 10,
-          bottom: 24,
-        ),
+        padding: const EdgeInsets.only(top: 10, bottom: 24),
         physics: const AlwaysScrollableScrollPhysics(),
         itemCount: items.length,
         itemBuilder: (context, index) {
