@@ -18,6 +18,9 @@ import '../owner/expenses/expense_page.dart';
 import '../tenant/damages/damage_list_page.dart';
 import '../owner/damages/damage_page.dart';
 import '../owner/dashboard/dashboard_page.dart';
+import '../owner/ratings/owner_rating_page.dart';
+import '../tenant/payments/payment_history_page.dart';
+import '../tenant/ratings/tenant_rating_page.dart';
 import 'api_client.dart';
 import 'auth_store.dart';
 
@@ -108,6 +111,10 @@ GoRouter buildRouter(AuthStore auth, ApiClient api) {
             path: 'dashboard',
             builder: (_, __) => DashboardPage(api: api),
           ),
+          GoRoute(
+            path: 'ratings',
+            builder: (_, __) => OwnerRatingPage(api: api),
+          ),
         ],
       ),
       GoRoute(
@@ -129,6 +136,14 @@ GoRouter buildRouter(AuthStore auth, ApiClient api) {
           GoRoute(
             path: 'damages',
             builder: (_, __) => DamageListPage(api: api),
+          ),
+          GoRoute(
+            path: 'payments',
+            builder: (_, __) => PaymentHistoryPage(api: api),
+          ),
+          GoRoute(
+            path: 'ratings',
+            builder: (_, __) => TenantRatingPage(api: api),
           ),
         ],
       ),

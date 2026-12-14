@@ -19,6 +19,19 @@ class PaymentModel extends Model
             ->first();
     }
 
+    /** Semua percobaan pembayaran milik satu penyewa, terbaru dulu. */
+    public function listForTenant(int $tenantId): array
+    {
+        return $this->select(
+            'payments.id, payments.invoice_id, payments.amount, payments.status, payments.reject_reason,
+         payments.created_at, payments.reviewed_at, invoices.period'
+        )
+            ->join('invoices', 'invoices.id = payments.invoice_id')
+            ->where('invoices.tenant_id', $tenantId)
+            ->orderBy('payments.id', 'DESC')
+            ->findAll();
+    }
+
     /** Daftar pembayaran untuk pemilik. Pending: terlama dulu (antrean), lainnya: terbaru dulu. */
     public function listForOwner(?string $status): array
     {

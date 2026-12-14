@@ -92,6 +92,15 @@ class PaymentController extends BaseController
         return api_ok(['payment_id' => $paymentId], 'Bukti transfer terkirim, menunggu verifikasi pemilik', 201);
     }
 
+    public function index()
+    {
+        $tenantId = $this->tenantId();
+        if (! $tenantId) {
+            return api_error('Data penyewa tidak ditemukan', 404);
+        }
+        return api_ok((new PaymentModel())->listForTenant($tenantId));
+    }
+
     public function proof(int $id)
     {
         $tenantId = $this->tenantId();

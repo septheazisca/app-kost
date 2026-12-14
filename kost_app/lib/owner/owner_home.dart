@@ -25,6 +25,7 @@ class _OwnerHomeState extends State<OwnerHome> {
       _Menu('Kerusakan', Icons.build, '/owner/damages'),
       _Menu('Dashboard', Icons.bar_chart, '/owner/dashboard'),
       _Menu('Pengaturan', Icons.settings_rounded, '/owner/settings'),
+      _Menu('Rating', Icons.star, '/owner/ratings'),
     ];
 
     return Scaffold(

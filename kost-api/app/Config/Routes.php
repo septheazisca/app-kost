@@ -57,6 +57,7 @@ $routes->group('api', ['namespace' => 'App\Controllers\Api'], static function ($
         $routes->get('dashboard/finance', 'Owner\DashboardController::finance');
         $routes->get('dashboard/occupancy', 'Owner\DashboardController::occupancy');
         $routes->get('dashboard/punctuality', 'Owner\DashboardController::punctuality');
+        $routes->get('ratings', 'Owner\RatingController::index');
     });
 
     $routes->group('tenant', ['filter' => ['auth', 'tenant']], static function ($routes) {
@@ -71,5 +72,8 @@ $routes->group('api', ['namespace' => 'App\Controllers\Api'], static function ($
         $routes->get('damage-reports', 'Tenant\DamageReportController::index');
         $routes->post('damage-reports', 'Tenant\DamageReportController::create');
         $routes->get('damage-reports/(:num)/photo', 'Tenant\DamageReportController::photo/$1');
+        $routes->get('payments', 'Tenant\PaymentController::index');
+        $routes->get('ratings', 'Tenant\RatingController::index');
+        $routes->post('ratings', 'Tenant\RatingController::create');
     });
 });

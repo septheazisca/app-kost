@@ -18,9 +18,9 @@ class TenantHome extends StatelessWidget {
       _Menu('Profil', Icons.person_outline, '/tenant/profile'),
       _Menu('Kamar Kosong', Icons.meeting_room_outlined, '/tenant/rooms'),
       _Menu('Tagihan', Icons.receipt_long_outlined, '/tenant/invoices'),
-      _Menu('Riwayat Bayar', Icons.history, null),
+      _Menu('Riwayat Bayar', Icons.history, '/tenant/payments'),
       _Menu('Lapor Kerusakan', Icons.build_outlined, '/tenant/damages'),
-      _Menu('Beri Rating', Icons.star_outline, null),
+      _Menu('Beri Rating', Icons.star_outline, '/tenant/ratings'),
     ];
 
     return Scaffold(
