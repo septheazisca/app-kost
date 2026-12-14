@@ -119,7 +119,7 @@ GoRouter buildRouter(AuthStore auth, ApiClient api) {
       ),
       GoRoute(
         path: '/tenant',
-        builder: (_, __) => TenantHome(auth: auth),
+        builder: (_, __) => TenantHome(auth: auth, api: api,),
         routes: [
           GoRoute(
             path: 'profile',

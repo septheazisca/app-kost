@@ -1,9 +1,12 @@
-
 import 'package:flutter/material.dart';
+
 import '../../core/api_client.dart';
 import '../../core/utils.dart';
 import '../../owner/payments/payment.dart' show Payment;
 import '../../shared/proof_page.dart';
+import '../../shared/tenant_bottom_nav.dart';
+
+import 'package:go_router/go_router.dart';
 
 const Color primaryPurple = Color(0xFFA855E8);
 const Color lightPurple = Color(0xFFF3EDFA);
@@ -27,15 +30,16 @@ class _Attempt {
   });
 
   factory _Attempt.fromJson(Map<String, dynamic> j) => _Attempt(
-        id: asInt(j['id']),
-        amount: asInt(j['amount']),
-        status: j['status'],
-        rejectReason: j['reject_reason'],
-        createdAt: j['created_at'],
-        period: j['period'],
-      );
+    id: asInt(j['id']),
+    amount: asInt(j['amount']),
+    status: j['status'],
+    rejectReason: j['reject_reason'],
+    createdAt: j['created_at'],
+    period: j['period'],
+  );
 
-  String get label => const {
+  String get label =>
+      const {
         'pending': 'Menunggu Verifikasi',
         'approved': 'Diterima',
         'rejected': 'Ditolak',
@@ -43,31 +47,28 @@ class _Attempt {
       status;
 
   Color get color => switch (status) {
-        'approved' => const Color(0xFFE4F5E9),
-        'rejected' => const Color(0xFFFFE8E8),
-        _ => const Color(0xFFFFF2D9),
-      };
+    'approved' => const Color(0xFFE4F5E9),
+    'rejected' => const Color(0xFFFFE8E8),
+    _ => const Color(0xFFFFF2D9),
+  };
 
   Color get textColor => switch (status) {
-        'approved' => const Color(0xFF238443),
-        'rejected' => const Color(0xFFD20D0D),
-        _ => const Color(0xFFB7791F),
-      };
+    'approved' => const Color(0xFF238443),
+    'rejected' => const Color(0xFFD20D0D),
+    _ => const Color(0xFFB7791F),
+  };
 
   IconData get icon => switch (status) {
-        'approved' => Icons.check_circle_outline,
-        'rejected' => Icons.cancel_outlined,
-        _ => Icons.hourglass_empty_rounded,
-      };
+    'approved' => Icons.check_circle_outline,
+    'rejected' => Icons.cancel_outlined,
+    _ => Icons.hourglass_empty_rounded,
+  };
 }
 
 class PaymentHistoryPage extends StatefulWidget {
   final ApiClient api;
 
-  const PaymentHistoryPage({
-    super.key,
-    required this.api,
-  });
+  const PaymentHistoryPage({super.key, required this.api});
 
   @override
   State<PaymentHistoryPage> createState() => _PaymentHistoryPageState();
@@ -140,6 +141,28 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
     final filtered = _filteredItems;
 
     return Scaffold(
+      bottomNavigationBar: TenantBottomNav(
+        currentIndex: 2,
+        onTap: (index) {
+          switch (index) {
+            case 0:
+              context.go('/tenant');
+              break;
+            case 1:
+              context.go('/tenant/invoices');
+              break;
+            case 2:
+              context.go('/tenant/payments');
+              break;
+            case 3:
+              context.go('/tenant/damages');
+              break;
+            case 4:
+              context.go('/tenant/profile');
+              break;
+          }
+        },
+      ),
       backgroundColor: pageBackground,
       appBar: AppBar(
         title: const Text(
@@ -153,38 +176,34 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
         backgroundColor: Colors.white,
         surfaceTintColor: Colors.white,
         elevation: 0,
-        iconTheme: const IconThemeData(
-          color: Color(0xFF333333),
-        ),
+        iconTheme: const IconThemeData(color: Color(0xFF333333)),
       ),
       body: RefreshIndicator(
         color: primaryPurple,
         onRefresh: _load,
         child: _loading && _items.isEmpty
             ? const Center(
-                child: CircularProgressIndicator(
-                  color: primaryPurple,
-                ),
+                child: CircularProgressIndicator(color: primaryPurple),
               )
             : _error != null && _items.isEmpty
-                ? _errorView()
-                : ListView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-                    children: [
-                      _summaryCard(),
-                      const SizedBox(height: 22),
-                      _sectionHeader(),
-                      const SizedBox(height: 12),
-                      _filterSection(),
-                      const SizedBox(height: 16),
-                      if (_error != null) _errorNotice(),
-                      if (filtered.isEmpty)
-                        _emptyView()
-                      else
-                        ...filtered.map(_paymentCard),
-                    ],
-                  ),
+            ? _errorView()
+            : ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                children: [
+                  _summaryCard(),
+                  const SizedBox(height: 22),
+                  _sectionHeader(),
+                  const SizedBox(height: 12),
+                  _filterSection(),
+                  const SizedBox(height: 16),
+                  if (_error != null) _errorNotice(),
+                  if (filtered.isEmpty)
+                    _emptyView()
+                  else
+                    ...filtered.map(_paymentCard),
+                ],
+              ),
       ),
     );
   }
@@ -194,10 +213,7 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [
-            Color(0xFFC16BEA),
-            Color(0xFFA855E8),
-          ],
+          colors: [Color(0xFFC16BEA), Color(0xFFA855E8)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -217,10 +233,7 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
           const SizedBox(height: 5),
           const Text(
             'Pantau status bukti pembayaran yang telah dikirim.',
-            style: TextStyle(
-              color: Colors.white70,
-              fontSize: 12,
-            ),
+            style: TextStyle(color: Colors.white70, fontSize: 12),
           ),
           const SizedBox(height: 18),
           Container(
@@ -235,10 +248,7 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
               children: [
                 const Text(
                   'Total Pembayaran Diterima',
-                  style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 12,
-                  ),
+                  style: TextStyle(color: Colors.white70, fontSize: 12),
                 ),
                 const SizedBox(height: 5),
                 Text(
@@ -297,11 +307,7 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
   }) {
     return Column(
       children: [
-        Icon(
-          icon,
-          color: Colors.white,
-          size: 19,
-        ),
+        Icon(icon, color: Colors.white, size: 19),
         const SizedBox(height: 6),
         Text(
           value,
@@ -315,10 +321,7 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
         Text(
           label,
           textAlign: TextAlign.center,
-          style: const TextStyle(
-            color: Colors.white70,
-            fontSize: 10,
-          ),
+          style: const TextStyle(color: Colors.white70, fontSize: 10),
         ),
       ],
     );
@@ -339,22 +342,14 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
         ),
         Text(
           '${_filteredItems.length} pembayaran',
-          style: const TextStyle(
-            fontSize: 12,
-            color: Colors.grey,
-          ),
+          style: const TextStyle(fontSize: 12, color: Colors.grey),
         ),
       ],
     );
   }
 
   Widget _filterSection() {
-    const filters = [
-      'Semua',
-      'Menunggu',
-      'Diterima',
-      'Ditolak',
-    ];
+    const filters = ['Semua', 'Menunggu', 'Diterima', 'Ditolak'];
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -376,21 +371,15 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
               labelStyle: TextStyle(
                 color: selected ? primaryPurple : Colors.grey.shade700,
                 fontSize: 12,
-                fontWeight:
-                    selected ? FontWeight.w600 : FontWeight.normal,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
               ),
               side: BorderSide(
-                color: selected
-                    ? primaryPurple
-                    : Colors.grey.shade200,
+                color: selected ? primaryPurple : Colors.grey.shade200,
               ),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
               ),
-              padding: const EdgeInsets.symmetric(
-                horizontal: 8,
-                vertical: 5,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
             ),
           );
         }).toList(),
@@ -399,7 +388,8 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
   }
 
   Widget _paymentCard(_Attempt attempt) {
-    final hasRejectReason = attempt.status == 'rejected' &&
+    final hasRejectReason =
+        attempt.status == 'rejected' &&
         attempt.rejectReason != null &&
         attempt.rejectReason!.trim().isNotEmpty;
 
@@ -455,9 +445,7 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Flexible(
-                  child: _statusBadge(attempt),
-                ),
+                Flexible(child: _statusBadge(attempt)),
               ],
             ),
             const SizedBox(height: 16),
@@ -472,10 +460,7 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
                   const Expanded(
                     child: Text(
                       'Jumlah transfer',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey,
-                      ),
+                      style: TextStyle(fontSize: 12, color: Colors.grey),
                     ),
                   ),
                   Text(
@@ -538,10 +523,7 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
               height: 42,
               child: OutlinedButton.icon(
                 onPressed: () => _viewProof(attempt),
-                icon: const Icon(
-                  Icons.image_outlined,
-                  size: 18,
-                ),
+                icon: const Icon(Icons.image_outlined, size: 18),
                 label: const Text('Lihat Bukti Transfer'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: primaryPurple,
@@ -560,10 +542,7 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
 
   Widget _statusBadge(_Attempt attempt) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 9,
-        vertical: 6,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
       decoration: BoxDecoration(
         color: attempt.color,
         borderRadius: BorderRadius.circular(20),
@@ -571,11 +550,7 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            attempt.icon,
-            size: 13,
-            color: attempt.textColor,
-          ),
+          Icon(attempt.icon, size: 13, color: attempt.textColor),
           const SizedBox(width: 4),
           Flexible(
             child: Text(
@@ -611,10 +586,7 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(top: 20),
-      padding: const EdgeInsets.symmetric(
-        horizontal: 24,
-        vertical: 35,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 35),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
@@ -668,28 +640,18 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
       padding: const EdgeInsets.all(24),
       children: [
         const SizedBox(height: 100),
-        const Icon(
-          Icons.wifi_off_rounded,
-          color: Colors.grey,
-          size: 48,
-        ),
+        const Icon(Icons.wifi_off_rounded, color: Colors.grey, size: 48),
         const SizedBox(height: 14),
         const Text(
           'Gagal Memuat Riwayat',
           textAlign: TextAlign.center,
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 16,
-          ),
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
         ),
         const SizedBox(height: 8),
         Text(
           _error ?? 'Terjadi kesalahan.',
           textAlign: TextAlign.center,
-          style: const TextStyle(
-            color: Colors.grey,
-            fontSize: 13,
-          ),
+          style: const TextStyle(color: Colors.grey, fontSize: 13),
         ),
         const SizedBox(height: 18),
         Center(
@@ -697,9 +659,7 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
             onPressed: _load,
             icon: const Icon(Icons.refresh),
             label: const Text('Coba Lagi'),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: primaryPurple,
-            ),
+            style: OutlinedButton.styleFrom(foregroundColor: primaryPurple),
           ),
         ),
       ],
@@ -716,27 +676,17 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
       ),
       child: Row(
         children: [
-          const Icon(
-            Icons.error_outline,
-            color: Color(0xFFD20D0D),
-            size: 19,
-          ),
+          const Icon(Icons.error_outline, color: Color(0xFFD20D0D), size: 19),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               _error!,
-              style: const TextStyle(
-                color: Color(0xFFD20D0D),
-                fontSize: 12,
-              ),
+              style: const TextStyle(color: Color(0xFFD20D0D), fontSize: 12),
             ),
           ),
           IconButton(
             onPressed: _load,
-            icon: const Icon(
-              Icons.refresh,
-              color: Color(0xFFD20D0D),
-            ),
+            icon: const Icon(Icons.refresh, color: Color(0xFFD20D0D)),
             visualDensity: VisualDensity.compact,
           ),
         ],

@@ -1,9 +1,12 @@
-
 import 'package:flutter/material.dart';
+
 import '../../core/api_client.dart';
 import '../../core/utils.dart';
 import '../../shared/invoice.dart';
 import 'tenant_invoice_detail_page.dart';
+import '../../shared/tenant_bottom_nav.dart';
+
+import 'package:go_router/go_router.dart';
 
 const Color primaryPurple = Color(0xFFA855E8);
 const Color lightPurple = Color(0xFFF3EDFA);
@@ -12,10 +15,7 @@ const Color pageBackground = Color(0xFFF8F7FA);
 class TenantInvoicePage extends StatefulWidget {
   final ApiClient api;
 
-  const TenantInvoicePage({
-    super.key,
-    required this.api,
-  });
+  const TenantInvoicePage({super.key, required this.api});
 
   @override
   State<TenantInvoicePage> createState() => _TenantInvoicePageState();
@@ -64,10 +64,8 @@ class _TenantInvoicePageState extends State<TenantInvoicePage> {
     await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => TenantInvoiceDetailPage(
-          api: widget.api,
-          invoiceId: inv.id,
-        ),
+        builder: (_) =>
+            TenantInvoiceDetailPage(api: widget.api, invoiceId: inv.id),
       ),
     );
 
@@ -98,15 +96,35 @@ class _TenantInvoicePageState extends State<TenantInvoicePage> {
       .where((e) => e.status == 'paid')
       .fold(0, (sum, e) => sum + e.amount);
 
-  int get _unpaidCount =>
-      _items.where((e) => e.status == 'unpaid').length;
+  int get _unpaidCount => _items.where((e) => e.status == 'unpaid').length;
 
-  int get _pendingCount =>
-      _items.where((e) => e.status == 'pending').length;
+  int get _pendingCount => _items.where((e) => e.status == 'pending').length;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      bottomNavigationBar: TenantBottomNav(
+        currentIndex: 1,
+        onTap: (index) {
+          switch (index) {
+            case 0:
+              context.go('/tenant');
+              break;
+            case 1:
+              context.go('/tenant/invoices');
+              break;
+            case 2:
+              context.go('/tenant/payments');
+              break;
+            case 3:
+              context.go('/tenant/damages');
+              break;
+            case 4:
+              context.go('/tenant/profile');
+              break;
+          }
+        },
+      ),
       backgroundColor: pageBackground,
       appBar: AppBar(
         backgroundColor: Colors.white,
@@ -120,54 +138,47 @@ class _TenantInvoicePageState extends State<TenantInvoicePage> {
             fontWeight: FontWeight.w600,
           ),
         ),
-        iconTheme: const IconThemeData(
-          color: Color(0xFF333333),
-        ),
+        iconTheme: const IconThemeData(color: Color(0xFF333333)),
       ),
       body: _loading && _items.isEmpty
-          ? const Center(
-              child: CircularProgressIndicator(
-                color: primaryPurple,
-              ),
-            )
+          ? const Center(child: CircularProgressIndicator(color: primaryPurple))
           : _error != null && _items.isEmpty
-              ? _errorView()
-              : RefreshIndicator(
-                  color: primaryPurple,
-                  onRefresh: _load,
-                  child: ListView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.all(16),
-                    children: [
-                      _summaryCard(),
+          ? _errorView()
+          : RefreshIndicator(
+              color: primaryPurple,
+              onRefresh: _load,
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(16),
+                children: [
+                  _summaryCard(),
 
-                      const SizedBox(height: 22),
+                  const SizedBox(height: 22),
 
-                      const Text(
-                        'Daftar Tagihan',
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF333333),
-                        ),
-                      ),
-
-                      const SizedBox(height: 12),
-
-                      _filterSection(),
-
-                      const SizedBox(height: 14),
-
-                      if (_error != null)
-                        _errorNotice(),
-
-                      if (_filteredItems.isEmpty)
-                        _emptyView()
-                      else
-                        ..._filteredItems.map(_invoiceCard),
-                    ],
+                  const Text(
+                    'Daftar Tagihan',
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF333333),
+                    ),
                   ),
-                ),
+
+                  const SizedBox(height: 12),
+
+                  _filterSection(),
+
+                  const SizedBox(height: 14),
+
+                  if (_error != null) _errorNotice(),
+
+                  if (_filteredItems.isEmpty)
+                    _emptyView()
+                  else
+                    ..._filteredItems.map(_invoiceCard),
+                ],
+              ),
+            ),
     );
   }
 
@@ -176,10 +187,7 @@ class _TenantInvoicePageState extends State<TenantInvoicePage> {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [
-            Color(0xFFC16BEA),
-            Color(0xFFA855E8),
-          ],
+          colors: [Color(0xFFC16BEA), Color(0xFFA855E8)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -190,11 +198,7 @@ class _TenantInvoicePageState extends State<TenantInvoicePage> {
         children: [
           const Row(
             children: [
-              Icon(
-                Icons.receipt_long_outlined,
-                color: Colors.white,
-                size: 25,
-              ),
+              Icon(Icons.receipt_long_outlined, color: Colors.white, size: 25),
               SizedBox(width: 9),
               Text(
                 'Ringkasan Tagihan',
@@ -211,10 +215,7 @@ class _TenantInvoicePageState extends State<TenantInvoicePage> {
 
           const Text(
             'Total Belum Lunas',
-            style: TextStyle(
-              color: Colors.white70,
-              fontSize: 12,
-            ),
+            style: TextStyle(color: Colors.white70, fontSize: 12),
           ),
 
           const SizedBox(height: 5),
@@ -231,10 +232,7 @@ class _TenantInvoicePageState extends State<TenantInvoicePage> {
           const SizedBox(height: 18),
 
           Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 13,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
             decoration: BoxDecoration(
               color: Colors.white.withOpacity(0.16),
               borderRadius: BorderRadius.circular(12),
@@ -248,11 +246,7 @@ class _TenantInvoicePageState extends State<TenantInvoicePage> {
                     Icons.pending_actions,
                   ),
                 ),
-                Container(
-                  width: 1,
-                  height: 35,
-                  color: Colors.white30,
-                ),
+                Container(width: 1, height: 35, color: Colors.white30),
                 Expanded(
                   child: _summaryItem(
                     'Menunggu',
@@ -260,11 +254,7 @@ class _TenantInvoicePageState extends State<TenantInvoicePage> {
                     Icons.hourglass_top,
                   ),
                 ),
-                Container(
-                  width: 1,
-                  height: 35,
-                  color: Colors.white30,
-                ),
+                Container(width: 1, height: 35, color: Colors.white30),
                 Expanded(
                   child: _summaryItem(
                     'Total lunas',
@@ -280,20 +270,12 @@ class _TenantInvoicePageState extends State<TenantInvoicePage> {
     );
   }
 
-  Widget _summaryItem(
-    String label,
-    String value,
-    IconData icon,
-  ) {
+  Widget _summaryItem(String label, String value, IconData icon) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 5),
       child: Column(
         children: [
-          Icon(
-            icon,
-            color: Colors.white,
-            size: 19,
-          ),
+          Icon(icon, color: Colors.white, size: 19),
           const SizedBox(height: 6),
           Text(
             value,
@@ -310,10 +292,7 @@ class _TenantInvoicePageState extends State<TenantInvoicePage> {
           Text(
             label,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.white70,
-              fontSize: 10,
-            ),
+            style: const TextStyle(color: Colors.white70, fontSize: 10),
           ),
         ],
       ),
@@ -321,12 +300,7 @@ class _TenantInvoicePageState extends State<TenantInvoicePage> {
   }
 
   Widget _filterSection() {
-    final filters = [
-      'Semua',
-      'Belum Lunas',
-      'Menunggu',
-      'Lunas',
-    ];
+    final filters = ['Semua', 'Belum Lunas', 'Menunggu', 'Lunas'];
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -462,10 +436,7 @@ class _TenantInvoicePageState extends State<TenantInvoicePage> {
 
               const SizedBox(height: 15),
 
-              Container(
-                height: 1,
-                color: const Color(0xFFF1EDF4),
-              ),
+              Container(height: 1, color: const Color(0xFFF1EDF4)),
 
               const SizedBox(height: 13),
 
@@ -474,10 +445,7 @@ class _TenantInvoicePageState extends State<TenantInvoicePage> {
                   const Expanded(
                     child: Text(
                       'Total tagihan',
-                      style: TextStyle(
-                        color: Colors.grey,
-                        fontSize: 12,
-                      ),
+                      style: TextStyle(color: Colors.grey, fontSize: 12),
                     ),
                   ),
                   Text(
@@ -505,11 +473,7 @@ class _TenantInvoicePageState extends State<TenantInvoicePage> {
                     ),
                   ),
                   SizedBox(width: 4),
-                  Icon(
-                    Icons.arrow_forward_ios,
-                    size: 12,
-                    color: primaryPurple,
-                  ),
+                  Icon(Icons.arrow_forward_ios, size: 12, color: primaryPurple),
                 ],
               ),
             ],
@@ -522,10 +486,7 @@ class _TenantInvoicePageState extends State<TenantInvoicePage> {
   Widget _emptyView() {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(
-        horizontal: 20,
-        vertical: 45,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 45),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(15),
@@ -558,10 +519,7 @@ class _TenantInvoicePageState extends State<TenantInvoicePage> {
           const Text(
             'Tagihan kost Anda akan muncul di sini.',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              color: Colors.grey,
-              fontSize: 12,
-            ),
+            style: TextStyle(color: Colors.grey, fontSize: 12),
           ),
         ],
       ),
@@ -575,22 +533,13 @@ class _TenantInvoicePageState extends State<TenantInvoicePage> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              Icons.error_outline,
-              color: Colors.red,
-              size: 42,
-            ),
+            const Icon(Icons.error_outline, color: Colors.red, size: 42),
             const SizedBox(height: 12),
-            Text(
-              _error!,
-              textAlign: TextAlign.center,
-            ),
+            Text(_error!, textAlign: TextAlign.center),
             const SizedBox(height: 12),
             FilledButton(
               onPressed: _load,
-              style: FilledButton.styleFrom(
-                backgroundColor: primaryPurple,
-              ),
+              style: FilledButton.styleFrom(backgroundColor: primaryPurple),
               child: const Text('Coba Lagi'),
             ),
           ],
@@ -609,10 +558,7 @@ class _TenantInvoicePageState extends State<TenantInvoicePage> {
       ),
       child: Text(
         _error!,
-        style: const TextStyle(
-          color: Color(0xFFC62828),
-          fontSize: 12,
-        ),
+        style: const TextStyle(color: Color(0xFFC62828), fontSize: 12),
       ),
     );
   }

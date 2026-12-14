@@ -1,10 +1,11 @@
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../core/api_client.dart';
 import '../../core/auth_store.dart';
 import '../../core/utils.dart';
 import '../../owner/tenants/tenant.dart' show maritalLabels;
+import '../../shared/tenant_bottom_nav.dart';
 
 const Color primaryPurple = Color(0xFFA855E8);
 const Color lightPurple = Color(0xFFF3EDFA);
@@ -14,30 +15,19 @@ class ProfilePage extends StatelessWidget {
   final ApiClient api;
   final AuthStore auth;
 
-  const ProfilePage({
-    super.key,
-    required this.api,
-    required this.auth,
-  });
+  const ProfilePage({super.key, required this.api, required this.auth});
 
   Future<void> _logout(BuildContext context) async {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Keluar dari akun?'),
-        content: const Text(
-          'Apakah Anda yakin ingin keluar dari akun?',
-        ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-        ),
+        content: const Text('Apakah Anda yakin ingin keluar dari akun?'),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text(
-              'Batal',
-              style: TextStyle(color: Colors.grey),
-            ),
+            child: const Text('Batal', style: TextStyle(color: Colors.grey)),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
@@ -66,6 +56,28 @@ class ProfilePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      bottomNavigationBar: TenantBottomNav(
+        currentIndex: 4,
+        onTap: (index) {
+          switch (index) {
+            case 0:
+              context.go('/tenant');
+              break;
+            case 1:
+              context.go('/tenant/invoices');
+              break;
+            case 2:
+              context.go('/tenant/payments');
+              break;
+            case 3:
+              context.go('/tenant/damages');
+              break;
+            case 4:
+              context.go('/tenant/profile');
+              break;
+          }
+        },
+      ),
       backgroundColor: pageBackground,
       appBar: AppBar(
         backgroundColor: Colors.white,
@@ -86,9 +98,7 @@ class ProfilePage extends StatelessWidget {
         builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done) {
             return const Center(
-              child: CircularProgressIndicator(
-                color: primaryPurple,
-              ),
+              child: CircularProgressIndicator(color: primaryPurple),
             );
           }
 
@@ -116,10 +126,7 @@ class ProfilePage extends StatelessWidget {
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [
-                      Color(0xFFC16BEA),
-                      Color(0xFFA855E8),
-                    ],
+                    colors: [Color(0xFFC16BEA), Color(0xFFA855E8)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -153,10 +160,7 @@ class ProfilePage extends StatelessWidget {
                     const SizedBox(height: 4),
                     const Text(
                       'Profil Penyewa',
-                      style: TextStyle(
-                        color: Colors.white70,
-                        fontSize: 13,
-                      ),
+                      style: TextStyle(color: Colors.white70, fontSize: 13),
                     ),
                   ],
                 ),
@@ -268,9 +272,7 @@ class ProfilePage extends StatelessWidget {
                   icon: const Icon(Icons.lock_reset),
                   label: const Text(
                     'Ganti Password',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: TextStyle(fontWeight: FontWeight.w600),
                   ),
                   style: FilledButton.styleFrom(
                     backgroundColor: primaryPurple,
@@ -293,15 +295,11 @@ class ProfilePage extends StatelessWidget {
                   icon: const Icon(Icons.logout),
                   label: const Text(
                     'Keluar',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: TextStyle(fontWeight: FontWeight.w600),
                   ),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: const Color(0xFFD20D0D),
-                    side: const BorderSide(
-                      color: Color(0xFFD20D0D),
-                    ),
+                    side: const BorderSide(color: Color(0xFFD20D0D)),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
                     ),
@@ -319,10 +317,7 @@ class ProfilePage extends StatelessWidget {
 
   Widget _sectionCard(List<Widget> children) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 6,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(15),
@@ -331,11 +326,7 @@ class ProfilePage extends StatelessWidget {
     );
   }
 
-  Widget _infoRow(
-    IconData icon,
-    String label,
-    String value,
-  ) {
+  Widget _infoRow(IconData icon, String label, String value) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 13),
       child: Row(
@@ -348,11 +339,7 @@ class ProfilePage extends StatelessWidget {
               color: lightPurple,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Icon(
-              icon,
-              color: primaryPurple,
-              size: 20,
-            ),
+            child: Icon(icon, color: primaryPurple, size: 20),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -361,10 +348,7 @@ class ProfilePage extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: const TextStyle(
-                    color: Colors.grey,
-                    fontSize: 12,
-                  ),
+                  style: const TextStyle(color: Colors.grey, fontSize: 12),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -383,11 +367,7 @@ class ProfilePage extends StatelessWidget {
     );
   }
 
-  Widget _menuRow(
-    IconData icon,
-    String title,
-    VoidCallback onTap,
-  ) {
+  Widget _menuRow(IconData icon, String title, VoidCallback onTap) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(10),
@@ -402,11 +382,7 @@ class ProfilePage extends StatelessWidget {
                 color: lightPurple,
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Icon(
-                icon,
-                color: primaryPurple,
-                size: 20,
-              ),
+              child: Icon(icon, color: primaryPurple, size: 20),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -419,11 +395,7 @@ class ProfilePage extends StatelessWidget {
                 ),
               ),
             ),
-            const Icon(
-              Icons.chevron_right,
-              color: Colors.grey,
-              size: 22,
-            ),
+            const Icon(Icons.chevron_right, color: Colors.grey, size: 22),
           ],
         ),
       ),

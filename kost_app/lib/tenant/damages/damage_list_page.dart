@@ -6,6 +6,8 @@ import '../../shared/damage_report.dart';
 import '../../shared/snack.dart';
 import 'damage_detail_page.dart';
 import 'damage_form_page.dart';
+import '../../shared/tenant_bottom_nav.dart';
+import 'package:go_router/go_router.dart';
 
 const Color primaryPurple = Color(0xFFA855E8);
 const Color lightPurple = Color(0xFFF3EDFA);
@@ -125,6 +127,28 @@ class _DamageListPageState extends State<DamageListPage> {
     final filtered = _filteredItems;
 
     return Scaffold(
+      bottomNavigationBar: TenantBottomNav(
+        currentIndex: 3,
+        onTap: (index) {
+          switch (index) {
+            case 0:
+              context.go('/tenant');
+              break;
+            case 1:
+              context.go('/tenant/invoices');
+              break;
+            case 2:
+              context.go('/tenant/payments');
+              break;
+            case 3:
+              context.go('/tenant/damages');
+              break;
+            case 4:
+              context.go('/tenant/profile');
+              break;
+          }
+        },
+      ),
       backgroundColor: pageBackground,
       appBar: AppBar(
         title: const Text(
