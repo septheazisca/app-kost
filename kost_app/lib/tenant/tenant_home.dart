@@ -1,6 +1,6 @@
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+
 import '../core/auth_store.dart';
 
 const Color primaryPurple = Color(0xFFA855E8);
@@ -16,11 +16,9 @@ class TenantHome extends StatelessWidget {
   Widget build(BuildContext context) {
     final menus = <_Menu>[
       _Menu('Profil', Icons.person_outline, '/tenant/profile'),
-      _Menu('Kamar Kosong', Icons.meeting_room_outlined, '/tenant/rooms'),
       _Menu('Tagihan', Icons.receipt_long_outlined, '/tenant/invoices'),
       _Menu('Riwayat Bayar', Icons.history, '/tenant/payments'),
       _Menu('Lapor Kerusakan', Icons.build_outlined, '/tenant/damages'),
-      _Menu('Beri Rating', Icons.star_outline, '/tenant/ratings'),
     ];
 
     return Scaffold(
@@ -40,18 +38,12 @@ class TenantHome extends StatelessWidget {
         actions: [
           IconButton(
             tooltip: 'Ganti password',
-            icon: const Icon(
-              Icons.lock_reset,
-              color: primaryPurple,
-            ),
+            icon: const Icon(Icons.lock_reset, color: primaryPurple),
             onPressed: () => context.push('/change-password'),
           ),
           IconButton(
             tooltip: 'Keluar',
-            icon: const Icon(
-              Icons.logout,
-              color: Color(0xFFD20D0D),
-            ),
+            icon: const Icon(Icons.logout, color: Color(0xFFD20D0D)),
             onPressed: () => auth.clear(),
           ),
           const SizedBox(width: 8),
@@ -68,10 +60,7 @@ class TenantHome extends StatelessWidget {
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [
-                    Color(0xFFC16BEA),
-                    Color(0xFFA855E8),
-                  ],
+                  colors: [Color(0xFFC16BEA), Color(0xFFA855E8)],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -124,8 +113,7 @@ class TenantHome extends StatelessWidget {
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: menus.length,
-              gridDelegate:
-                  const SliverGridDelegateWithFixedCrossAxisCount(
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
                 crossAxisSpacing: 12,
                 mainAxisSpacing: 12,
@@ -140,9 +128,7 @@ class TenantHome extends StatelessWidget {
                   borderRadius: BorderRadius.circular(15),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(15),
-                    onTap: isActive
-                        ? () => context.push(menu.route!)
-                        : null,
+                    onTap: isActive ? () => context.push(menu.route!) : null,
                     child: Opacity(
                       opacity: isActive ? 1 : 0.45,
                       child: Padding(

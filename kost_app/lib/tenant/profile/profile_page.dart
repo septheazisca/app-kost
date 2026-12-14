@@ -229,6 +229,33 @@ class ProfilePage extends StatelessWidget {
                 ),
               ]),
 
+              const SizedBox(height: 22),
+
+              // Menu lainnya
+              const Text(
+                'Menu Lainnya',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF333333),
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              _sectionCard([
+                _menuRow(
+                  Icons.meeting_room_outlined,
+                  'Kamar Kosong',
+                  () => context.push('/tenant/rooms'),
+                ),
+                _menuRow(
+                  Icons.star_outline_rounded,
+                  'Rating Kamar',
+                  () => context.push('/tenant/ratings'),
+                ),
+              ]),
+
               const SizedBox(height: 26),
 
               // Ganti password
@@ -352,6 +379,53 @@ class ProfilePage extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _menuRow(
+    IconData icon,
+    String title,
+    VoidCallback onTap,
+  ) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 13),
+        child: Row(
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: lightPurple,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(
+                icon,
+                color: primaryPurple,
+                size: 20,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                title,
+                style: const TextStyle(
+                  color: Color(0xFF333333),
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+            const Icon(
+              Icons.chevron_right,
+              color: Colors.grey,
+              size: 22,
+            ),
+          ],
+        ),
       ),
     );
   }
